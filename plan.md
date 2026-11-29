@@ -159,6 +159,8 @@ The root `continue.md` now reflects that Gradle module wiring and the initial CI
 
 ## Settings unification and Uber ride progress — 2026-11-27
 
+> Historical implementation plan. For active recovery work, follow the 2026-11-29 Interface recovery section below; its implementation sequence and validation gates supersede conflicting instructions here.
+
 ### Shared settings direction
 
 The settings refactor is being developed in draft [PR #6](https://github.com/INFORMATION89/infooo-Smartspacer-Plugins/pull/6), branch `refactor/shared-expressive-settings`. It is not merged.
@@ -208,3 +210,68 @@ Inspection of the Uber ride plugin on the PR branch found that the notification 
 8. Update this plan and the PR description with verified results; keep the PR in draft until validation is complete.
 
 **Current status at this plan update:** the scope and implementation direction above are agreed. The Uber settings page and numeric percentage have not yet been implemented or validated. No merge, release, version bump or publication is authorized by this plan update.
+
+
+## Interface recovery and behavior-preserving settings refactor — 2026-11-29
+
+**Active implementation branch:** `interface-refix`. This section supersedes the implementation strategy and status in “Settings unification and Uber ride progress — 2026-11-27” where they conflict. Retain that section as historical context and preserve its agreed functional requirements. PR #6 is a reference for individual useful changes, not the visual baseline or a branch to merge wholesale.
+
+### Device feedback and scope
+
+The owner tested the PR #6 APKs from Build plugin suite #44 on a device. Uber Rides and Transit GO exhibited layout/preview regressions, including excessive vertical space, duplicate titles, an incorrectly integrated Smartspacer preview, and loss of the established expressive presentation. The older Uber Eats installation remains the owner's visual reference; its PR #6 replacement has not been device-tested. The owner also reported inferior transitions and loss of the translucent header and Source code pill. CI #44 passed tests, lint, builds and artifact uploads, but did not establish visual parity.
+
+The requested work is an audit and behavior-preserving cleanup of the existing good interfaces, with the official Smartspacer renderer replacing only the simulated card content. Do not redesign screens or treat the generic PR #6 settings implementation as the desired appearance.
+
+### Non-negotiable UI contract
+
+- Preserve the original Material 3 Expressive appearance, dynamic colors, typography, shapes, icon containers, switch state indicators, layout hierarchy, accessibility, localization and spacing.
+- Preserve the existing translucent/blurred Haze header, edge-to-edge insets, scroll behavior and transitions. Haze remains limited to the header treatment.
+- Preserve the original preview container, transitions, interaction model, example scenarios and settings-driven animations. Replace only the representation of the Smartspacer card with the official renderer; do not replace the surrounding Compose interface or reconstruct a fake card.
+- Preserve the Source code pill, its version information, destination and placement.
+- Preserve existing preference semantics, defaults, persistence, permission/navigation flows, plugin boundaries and notification behavior. Do not simplify the interface merely to make a shared abstraction easier.
+- Use supported Material 3 Expressive components when they can preserve the existing visual and interaction contract. Document why any custom component should remain; do not assume every custom component is unnecessary.
+- Apply root/local rules, including no hardcoding, privacy and verification budget. No dependency/toolchain upgrades, signing changes, app ID changes, release/version changes or unrelated feature work.
+
+### Ordered Codex implementation tasks
+
+**IR-00 — Establish the baseline (first task; audit only).**
+Read root AGENTS.md, rules.md, CLAUDE.md, continue.md and relevant plugin-local instructions. Inspect the actual branch head, main, PR #6 history and imported source provenance. Identify the last known pre-regression settings implementation separately for Uber Eats and Transit GO; record immutable commit SHAs, file paths, dependency versions and differences from interface-refix. The owner-provided older Uber Eats screenshot is a visual reference, not proof of an exact commit. Confirm which baseline is present in the working tree. Do not reset, force-push, blindly revert, overwrite unrelated changes or assume a baseline SHA. Record unresolved differences and a change-specific checklist in this plan before proceeding.
+
+**IR-01 — Audit the original screens.**
+Inventory header/Haze and insets, theme/tokens, preference rows, shape/icon/switch treatments, Source code pill, preview scenarios, animations and lifecycle/state boundaries. Identify actual duplication, oversized files, obsolete/custom implementations with supported Expressive equivalents, and opportunities for narrower dependencies. For every proposed replacement explain why it preserves appearance and behavior. Separate confirmed defects from stylistic preferences. Do not modify UI in this task.
+
+**IR-02 — Establish renderer feasibility in isolation.**
+Inspect the actual Smartspacer SDK version and official SmartspacerView API/source. Determine correct target construction, measurement, layout, density, theme, AndroidView lifecycle/update behavior and safe interaction handling. Investigate why PR #6 showed tiny or duplicated preview content. Design a narrow adapter that renders the production-equivalent target once, inside the original preview container and animation boundaries. Use live data when available and labelled synthetic scenarios otherwise; remove real pending intents, notification keys and sensitive metadata. Preview interactions must not invoke real actions or mutate production state. If the renderer cannot meet the visual contract, document the incompatibility and stop that integration rather than inventing a card or replacing the screen.
+
+**IR-03 — Integrate one preview without redesign.**
+Start with Uber Eats as the visual reference. Make the smallest renderer-only change; preserve outer layout, Haze, controls, source pill, motion and sample scenarios. Verify target dimensions, text clipping, duplicate content, theme/density changes and preview refresh. Compare with the baseline in the same device/configuration when available. Keep the renderer integration isolated and reviewable. Do not extract a shared settings library yet. Repeat for Transit GO only after the first integration is structurally sound; physical-device parity remains a separate required gate.
+
+**IR-04 — Behavior-preserving cleanup and sharing.**
+Split large settings files into focused lifecycle/navigation, screen composition, preview, components/theme and motion files as justified. Extract only demonstrated equivalent presentation components after baseline comparison and parity evidence; keep plugin-specific resources, state, preferences, notification parsing and product behavior owned by each app. Review API, theming, lifecycle and dependency costs before introducing or retaining :settings-ui. Preserve existing animation parameters and visual treatments. Do not replace both screens with a generic scaffold. Keep each extraction small, reviewable and reversible.
+
+**IR-05 — Uber Rides settings.**
+Build the settings destination in the established original Expressive design, including translucent header, preview motion and Source code pill. Read Uber-specific instructions and audit existing configuration before editing. Retain per-Smartspacer-Target-instance storage and the exact two preferences: Show Dynamic Information and Hide Notification. No duplicate notification-access permission UI or extra functional preferences; Smartspacer owns delivery. Reuse the verified renderer/presentation components only where appropriate.
+
+**IR-06 — Recover useful functional fixes from PR #6.**
+Review and selectively port the numeric Uber trip progress and privacy-safe diagnostics changes, with focused tests. Use the existing normalized notification progress as the single source of truth; omit missing/non-finite progress, handle boundaries/out-of-range values explicitly, and preserve the original track/vehicle rendering. Never fabricate progress or log sensitive notification content. Do not cherry-pick the complete UI rewrite. Review the final diff for unintended product changes.
+
+**IR-07 — Verification and handoff.**
+Use focused module tests/lint/builds locally during iteration, then batch the coherent changes for one full required CI run. Preserve required coverage; do not run repeated full suites without approval. Inspect APK sizes and dependency differences if relevant, but keep Debug/Release optimization separate from UI recovery. Produce three independent test APK artifacts. Record exact commit, checks, artifact locations, limitations and device-test results. Keep live/device checks NOT TESTED or DEFERRED until actually performed; a passing build does not close the visual acceptance gate. Do not merge PR #6 or interface-refix into main, publish, tag or bump versions without owner approval.
+
+### Acceptance checklist (required before merge)
+
+- [ ] Baseline commits and file inventory recorded; unrelated changes preserved.
+- [ ] Original Uber Eats and Transit GO header blur/translucency, scroll behavior, spacing, hierarchy, colors, expressive shapes/icon containers, switch indicators, transitions and Source code pill retained.
+- [ ] No duplicate titles, excessive gaps, miniature/mis-measured cards or duplicated preview text; official renderer appears only within the established preview.
+- [ ] Preview scenarios, transitions, live/sample switching and setting-driven refresh work; no production actions or sensitive preview metadata.
+- [ ] Shared components demonstrably preserve visual/behavioral parity; no cross-plugin product-state or parser coupling.
+- [ ] Uber Rides matches the established design and preserves two independent per-Target preferences and Smartspacer notification ownership.
+- [ ] Numeric ride progress uses actual normalized values, handles missing/invalid inputs and preserves track/vehicle rendering; privacy regression checks pass.
+- [ ] Light/dark and dynamic themes, scroll states, long/localized labels, display density, navigation and preference persistence checked against baseline on device.
+- [ ] Live Uber ride, Uber Eats order and Transit GO trip behavior checked when available; unverified cases explicitly recorded.
+- [ ] Focused tests and one consolidated required CI suite pass; independent APKs produced; final diff complies with applicable instructions and rules.
+- [ ] Owner approves physical-device visual results before any merge.
+
+**Execution status:** planning recorded only. IR-00 is the next task; baseline SHAs and renderer feasibility remain to be verified by Codex. No implementation, device parity, merge or new CI is implied by this entry.
+
+Made by ChatGPT
