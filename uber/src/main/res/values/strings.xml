@@ -3,6 +3,14 @@
     <string name="target_label">Uber</string>
     <string name="target_description">Displays information about your Uber journey, including pickup time and driver &amp; car information</string>
     <string name="target_incompatible">This Target requires the Uber app</string>
+    <string name="configuration_section_card">Card</string>
+    <string name="configuration_section_lock_screen">Lock screen</string>
+    <string name="configuration_preview_title">Your ride is on the way</string>
+    <string name="configuration_preview_dynamic">Driver and trip progress</string>
+    <string name="configuration_preview_basic">Trip information</string>
+    <string name="configuration_preview_example">Example preview</string>
+    <string name="configuration_source_version">Source code · v%1$s</string>
+    <string name="configuration_source_url" translatable="false">https://github.com/INFORMATION89/infooo-Smartspacer-Plugins</string>
 
     <string name="configuration_show_expanded_info_title">Show Dynamic Information</string>
     <string name="configuration_show_expanded_info_content">Display dynamic information, including progress and vehicle information, alongside the pickup information (not supported on OEM Smartspace)</string>
