@@ -11,10 +11,15 @@ import com.kieronquinn.app.smartspacer.sdk.provider.SmartspacerTargetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 interface NotificationRepository {
+
+    val previewData: StateFlow<TargetData?>
 
     fun setNotifications(notifications: List<NotificationData>)
     fun dismissNotification(id: String): Boolean
@@ -26,6 +31,8 @@ class NotificationRepositoryImpl(private val context: Context): NotificationRepo
 
     private val scope = MainScope()
     private var targetData = emptyList<TargetData>()
+    private val mutablePreviewData = MutableStateFlow<TargetData?>(null)
+    override val previewData: StateFlow<TargetData?> = mutablePreviewData.asStateFlow()
     private val updateLock = Mutex()
 
     override fun setNotifications(notifications: List<NotificationData>) {
@@ -47,6 +54,7 @@ class NotificationRepositoryImpl(private val context: Context): NotificationRepo
         targetData = notifications.map {
             it.toTargetData()
         }
+        mutablePreviewData.value = targetData.firstOrNull()
         SmartspacerTargetProvider.notifyChange(context, UberTarget::class.java)
     }
 
@@ -54,7 +62,7 @@ class NotificationRepositoryImpl(private val context: Context): NotificationRepo
         val image = try {
             context.drawNotificationData(this)
         }catch (e: Exception) {
-            Log.w("UberPlugin", "Failed to render Uber target image", e)
+            Log.w("UberPlugin", "Failed to render Uber target image (${e.javaClass.simpleName})")
             null
         }
         return TargetData(notification, icon, title, subtitle, image)
