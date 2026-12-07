@@ -62,3 +62,16 @@ Final pre-merge validation is recorded in [Build plugin suite #21](https://githu
 - The Uber preview uses the official Smartspacer renderer, live target data when present, and a labelled synthetic image otherwise. Preview targets omit real actions and notification metadata.
 - The progress-only revision passed the full plugin suite (#38). Two later settings-screen CI attempts failed on unavailable rounded icon references; those references were corrected. A final consolidated validation run remains pending approval.
 - Physical-device, live-notification, and visual preview checks remain unverified. Keep PR #6 in draft; do not merge or publish without explicit authorization.
+
+## Current owner direction — 2026-12-07 (revised: Micrographics first)
+
+See the current owner decision in [plan.md](plan.md). This supersedes the Transit-first pilot and older rollout instructions. The documentation change does not itself authorize implementation.
+
+- Implement Micrographics first when authorized, as the first consumer and feasibility pilot of the corrected shared settings UI. Leave Transit GO, Uber Eats and Uber Rides untouched during the pilot. Use original settings appearance, progressive Haze header, SourceCode pill/pull animation and official preview renderer inside the original preview container.
+- Static two-line RemoteViews target first; date/weather and contextual calendar placeholders, no clock or target background/blur. Only appearance preference: Normal / Geist (proposed Geist Mono); persist and apply to the real target and preview. Normal default proposed. Keep settings typography separate. No additional appearance options.
+- Resolve pending shared preview issues (layout, tint, safety, lifecycle, animation) in the new plugin where reproducible. Do not claim existing colored-icon defects are fixed without plugin-specific validation. Review prior SDK probes and avoid custom rendering or animation frameworks.
+- Opus coordinates, reviews and handles complex architecture/debugging; Sonnet executes every suitable task. Use bounded work and consolidated verification. Obtain device and owner visual approval before adding live data sources or rolling shared fixes out to existing plugins.
+- PR #6 and #7 remain draft; their last verified full CI runs are [46114888717](https://github.com/INFORMATION89/infooo-Smartspacer-Plugins/actions/runs/46114888717) and [46322296037](https://github.com/INFORMATION89/infooo-Smartspacer-Plugins/actions/runs/46322296037). Do not merge them wholesale or carry numeric Uber progress into this batch.
+- No release, version/signing change, CI rerun or merge authorized by this documentation update.
+
+Made by ChatGPT
