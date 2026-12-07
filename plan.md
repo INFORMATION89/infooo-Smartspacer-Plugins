@@ -208,3 +208,50 @@ Inspection of the Uber ride plugin on the PR branch found that the notification 
 8. Update this plan and the PR description with verified results; keep the PR in draft until validation is complete.
 
 **Current status at this plan update:** the scope and implementation direction above are agreed. The Uber settings page and numeric percentage have not yet been implemented or validated. No merge, release, version bump or publication is authorized by this plan update.
+
+
+## Owner decision — Transit GO settings feasibility pilot and Micrographics (2026-12-07)
+
+**Status: design direction approved; implementation NOT authorized.** This section supersedes earlier settings rollout instructions where they conflict. Historical findings remain for reference. Do not merge PR #6 or #7 as part of this decision.
+
+### Approved settings recovery scope
+
+- Use the original Transit GO and Uber Eats settings designs on main at 87a730e as the visual baseline. Transit GO is the only implementation candidate for the feasibility pilot; Uber Eats and Uber Rides remain unchanged. Do not carry the Uber progress feature into this pilot.
+- Retain a small shared presentation-only settings module, but extract approved components rather than redesigning the screens. Plugin-specific preferences, notification handling, persistence, strings, sample/live state, actions and target construction remain owned by each plugin.
+- Use the official Smartspacer SDK client renderer for preview content only, inside the original outer presentation. Preserve the translucent progressive Haze header, Google Sans Text typography subject to redistribution review, Material 3 Expressive rows/shapes, dynamic colors, section hierarchy, preview surface and example label, and the SourceCode pill with its pull-to-open animation and tap action.
+- Preserve existing individual title/icon/subtitle transitions; if the official renderer cannot support them with a small lifecycle-safe solution, document the observed limitation and alternatives, and obtain owner approval before changing the interaction contract. Do not introduce a rendering or animation framework, simulate the Smartspacer preview, or use SDK-internal view IDs as a fragile production dependency.
+- Transit feasibility must be demonstrated and accepted before any wider settings rollout. The next project priority is planning the Micrographics target, not automatically migrating other plugins.
+
+### Design audit and evidence
+
+- Original Transit baseline: plugins/transitgo/app/src/main/java/dev/marco/smartspacer/transitgo/TransitGoSettingsScreen.kt, SettingsComponents.kt, SettingsTheme.kt, SettingsMotion.kt, SettingsPreview.kt and TransitGoSettingsTokens.kt on main.
+- PR #6 (5b68fdec) replaces those components with settings-ui/src/main/java/dev/infooo/smartspacer/settings/SettingsUi.kt: MaterialExpressiveTheme and official renderer remain, but the shared theme omits the original typography, Haze uses fixed 24dp blur, the SourceCode pill becomes a generic link row, icon containers and individual transitions are lost, and preview updates use whole-target AnimatedContent. Treat this as renderer/model reference, not approved visual baseline.
+- PR #7 (11aef7aa) restores the Uber-specific original-style screen, but it is not the unified solution and uses a custom preview. Its interface-refix plan records prior renderer probes: sdk-client 1.2 hosted successfully on Android 17; outgoing overlay reattachment crashed after SDK child lifecycle destruction; incoming-only animation avoided the crash but did not establish full per-field parity. Reuse this evidence, not the failed implementation.
+- Reported white icons: inspect source bitmap alpha/color, SDK Icon.shouldTint flags, actual renderer tint, and host contrast independently. Route chips/app icons intended to retain color must not be flattened by monochrome tint. Root cause is not confirmed.
+- Preview safety: use stable synthetic target IDs; remove pending intents, tap actions (including nested/primary/subtitle/supplemental actions), source notification keys and metadata. A null interaction listener alone does not prevent actions. Use production target-building path where practical without mutating notification state; live/sample labels remain accurate.
+- Review bundled font/assets and dependency licenses before redistributing. No new dependencies without justification and licensing review.
+
+### Transit GO pilot acceptance gates (future authorization required)
+
+1. Capture original settings baseline on the same device/theme/density; identify exact differences before editing. Establish the SDK version and renderer measurement constraints.
+2. Prove native target preview inside the original container with correct dimensions, clipping, color/tint, route chip and step icon behavior, light/dark/dynamic theme and long EN/ES labels. Check unchanged fields, incoming/outgoing transition behavior, rapid toggles, lifecycle recreation and absence of action side effects. Do not claim exact parity without device evidence.
+3. Preserve settings controls and semantics (route chip, extra arrival/time-left/none, hide notification, notification access) and persistence, permissions, listener behavior and actual trip targets. SourceCode pill remains tappable and retains pull gesture; header blur and visual hierarchy match baseline.
+4. Extract only the smallest approved reusable presentation components. Reuse maintained Material APIs, MotionScheme and Haze; use named design tokens where appropriate, not random duplicate values or speculative abstractions. Do not change Uber/Eats or production notification contracts.
+5. Run focused Transit/shared module tests, lint and build locally if available; then one consolidated required CI run per approved implementation batch. Preserve coverage, don't rerun successful jobs without reason. Device-only checks remain distinct from CI.
+6. Stop if parity, safety, or renderer support cannot be established within the small pilot scope. Report evidence and ask the owner to decide any visible compromises. Owner visual/functional approval required before completion and any future rollout.
+
+### Agent coordination
+
+Opus is technical lead: architecture, sequencing, complex debugging, review, approval gates and final diff/validation review. Delegate every suitable task to Sonnet (including routine source inspection, documentation, implementation and focused tests when authorized). Use bounded tasks with acceptance criteria, avoid overlapping edits, reuse previous findings, batch changes, and report blockers. Do not assume subagents are available; if unavailable, report that limitation. Read repository and plugin rules; prohibit custom frameworks where maintained alternatives exist, unexplained hardcoded UI values, duplicated components/motion, unapproved architecture changes, speculative abstractions, unreviewed licenses, excessive CI, and implementation without acceptance criteria.
+
+## Micrographics target — approved concept, planned after Transit pilot
+
+**No implementation authorization.** Separate plugin in this collection, not a standalone widget app or a Smartspacer fork. Planning can be prepared without touching existing plugins.
+
+- Two-line compact RemoteViews target, approximately 56dp conservative starting height; actual host constraints require device verification. Date and weather header, contextual calendar secondary line, no redundant clock, no background or blur. Inspired by Nothing Micrographics using original or appropriately licensed graphical assets; Geist Mono (OFL 1.1, verify notices before distribution).
+- Phase 1 after explicit authorization: isolated static rendering proof with no new permissions, services, weather API or calendar integration; filled date/outlined month shapes, temperature/weather graphics, event countdown bracket, transparent background, foreground contrast and basic target fallback. Use native XML views/drawables and small licensed/original assets; no custom framework.
+- Gate: verify target discovery, native Pixel lock screen, supported Smartspacer widget, AOD where supported, two-line size and clipping, font, tint/light/dark backgrounds, tap behavior and fallback. Native RemoteViews support is experimental; report host-specific failure rather than redesigning or expanding scope silently.
+- Phase 2 only after visual feasibility sign-off: localized date, existing accessible weather provider if feasible, calendar permission and upcoming/ongoing/free states, countdown, tap actions. No tasks integration, advanced customization, redundant clock, backend or background blur. Reuse approved shared settings and renderer only where compatible. Confirm data-source and permission choices separately.
+- Keep independent application identity, build/release artifacts and plugin behavior; no release/version/signing changes without approval.
+
+Made by ChatGPT
