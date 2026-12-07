@@ -62,3 +62,16 @@ Final pre-merge validation is recorded in [Build plugin suite #21](https://githu
 - The Uber preview uses the official Smartspacer renderer, live target data when present, and a labelled synthetic image otherwise. Preview targets omit real actions and notification metadata.
 - The progress-only revision passed the full plugin suite (#38). Two later settings-screen CI attempts failed on unavailable rounded icon references; those references were corrected. A final consolidated validation run remains pending approval.
 - Physical-device, live-notification, and visual preview checks remain unverified. Keep PR #6 in draft; do not merge or publish without explicit authorization.
+
+
+## Current owner direction — 2026-12-07 (supersedes earlier active-work instructions)
+
+See the latest owner decision and Micrographics section in [plan.md](plan.md). Design direction is approved; implementation is not authorized. PR #6 and #7 remain draft, with successful full CI recorded at [46114888717](https://github.com/INFORMATION89/infooo-Smartspacer-Plugins/actions/runs/46114888717) and [46322296037](https://github.com/INFORMATION89/infooo-Smartspacer-Plugins/actions/runs/46322296037) respectively; their visual and live-data acceptance is incomplete.
+
+- Next authorized planning: Transit GO only as settings feasibility pilot, original visual baseline, minimal shared presentation module, official preview renderer inside original outer surface, original Haze header and SourceCode pill/pull gesture.
+- Before coding: Opus coordinates and reviews; Sonnet handles every suitable scoped task. Review original source, prior SDK probes, tinting and safe preview model, then submit pilot scope and acceptance gates for approval. No Kotlin/Gradle changes or CI reruns under this documentation decision.
+- Do not migrate Uber Eats or Uber Rides, add numeric trip progress, or merge competing PRs under this pilot.
+- After Transit feasibility and owner sign-off, prioritize Micrographics target planning and the separately authorized static rendering proof; do not automatically expand settings migration.
+- Keep visual/device evidence, focused tests, license review and consolidated CI separate; stop at unresolved parity/safety blockers. No release or merge is authorized.
+
+Made by ChatGPT
