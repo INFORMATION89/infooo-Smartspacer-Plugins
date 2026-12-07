@@ -63,15 +63,15 @@ Final pre-merge validation is recorded in [Build plugin suite #21](https://githu
 - The progress-only revision passed the full plugin suite (#38). Two later settings-screen CI attempts failed on unavailable rounded icon references; those references were corrected. A final consolidated validation run remains pending approval.
 - Physical-device, live-notification, and visual preview checks remain unverified. Keep PR #6 in draft; do not merge or publish without explicit authorization.
 
+## Current owner direction — 2026-12-07 (revised: Micrographics first)
 
-## Current owner direction — 2026-12-07 (supersedes earlier active-work instructions)
+See the current owner decision in [plan.md](plan.md). This supersedes the Transit-first pilot and older rollout instructions. The documentation change does not itself authorize implementation.
 
-See the latest owner decision and Micrographics section in [plan.md](plan.md). Design direction is approved; implementation is not authorized. PR #6 and #7 remain draft, with successful full CI recorded at [46114888717](https://github.com/INFORMATION89/infooo-Smartspacer-Plugins/actions/runs/46114888717) and [46322296037](https://github.com/INFORMATION89/infooo-Smartspacer-Plugins/actions/runs/46322296037) respectively; their visual and live-data acceptance is incomplete.
-
-- Next authorized planning: Transit GO only as settings feasibility pilot, original visual baseline, minimal shared presentation module, official preview renderer inside original outer surface, original Haze header and SourceCode pill/pull gesture.
-- Before coding: Opus coordinates and reviews; Sonnet handles every suitable scoped task. Review original source, prior SDK probes, tinting and safe preview model, then submit pilot scope and acceptance gates for approval. No Kotlin/Gradle changes or CI reruns under this documentation decision.
-- Do not migrate Uber Eats or Uber Rides, add numeric trip progress, or merge competing PRs under this pilot.
-- After Transit feasibility and owner sign-off, prioritize Micrographics target planning and the separately authorized static rendering proof; do not automatically expand settings migration.
-- Keep visual/device evidence, focused tests, license review and consolidated CI separate; stop at unresolved parity/safety blockers. No release or merge is authorized.
+- Implement Micrographics first when authorized, as the first consumer and feasibility pilot of the corrected shared settings UI. Leave Transit GO, Uber Eats and Uber Rides untouched during the pilot. Use original settings appearance, progressive Haze header, SourceCode pill/pull animation and official preview renderer inside the original preview container.
+- Static two-line RemoteViews target first; date/weather and contextual calendar placeholders, no clock or target background/blur. Only appearance preference: Normal / Geist (proposed Geist Mono); persist and apply to the real target and preview. Normal default proposed. Keep settings typography separate. No additional appearance options.
+- Resolve pending shared preview issues (layout, tint, safety, lifecycle, animation) in the new plugin where reproducible. Do not claim existing colored-icon defects are fixed without plugin-specific validation. Review prior SDK probes and avoid custom rendering or animation frameworks.
+- Opus coordinates, reviews and handles complex architecture/debugging; Sonnet executes every suitable task. Use bounded work and consolidated verification. Obtain device and owner visual approval before adding live data sources or rolling shared fixes out to existing plugins.
+- PR #6 and #7 remain draft; their last verified full CI runs are [46114888717](https://github.com/INFORMATION89/infooo-Smartspacer-Plugins/actions/runs/46114888717) and [46322296037](https://github.com/INFORMATION89/infooo-Smartspacer-Plugins/actions/runs/46322296037). Do not merge them wholesale or carry numeric Uber progress into this batch.
+- No release, version/signing change, CI rerun or merge authorized by this documentation update.
 
 Made by ChatGPT
