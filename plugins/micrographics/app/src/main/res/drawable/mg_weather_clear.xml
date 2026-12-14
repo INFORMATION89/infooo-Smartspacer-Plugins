@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sunny: a sun with eight short points. Original artwork; white, tinted by the layout. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,1L14.7,5.5L19.8,4.2L18.5,9.3L23,12L18.5,14.7L19.8,19.8L14.7,18.5L12,23L9.3,18.5L4.2,19.8L5.5,14.7L1,12L5.5,9.3L4.2,4.2L9.3,5.5z" />
+</vector>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Note under a preview that shows sample data instead of live data -->
+    <string name="settings_preview_example">Example</string>
+</resources>

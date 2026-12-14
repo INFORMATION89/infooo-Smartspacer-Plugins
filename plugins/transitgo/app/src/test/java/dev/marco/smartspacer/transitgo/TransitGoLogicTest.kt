@@ -37,6 +37,16 @@ class TransitGoLogicTest {
     }
 
     @Test
+    fun arrivalTimeIsExtractedFromLabelsInAnyForm() {
+        assertEquals("6:12 AM", TransitGoLogic.arrivalTime("Arrive at 6:12 AM"))
+        assertEquals("6:12\u202FPM", TransitGoLogic.arrivalTime("Arrive at 6:12\u202FPM"))
+        assertEquals("6:12\u00A0p.m.", TransitGoLogic.arrivalTime("Llegada 6:12\u00A0p.m."))
+        assertEquals("18:05", TransitGoLogic.arrivalTime("Llegada a las 18:05"))
+        assertEquals(null, TransitGoLogic.arrivalTime("Arriving soon"))
+        assertEquals(null, TransitGoLogic.arrivalTime(""))
+    }
+
+    @Test
     fun foregroundServiceWithoutGroupSummaryIsLiveTrip() {
         assertTrue(TransitGoLogic.isLiveTrip(Notification.FLAG_FOREGROUND_SERVICE))
     }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original launcher glyph: a filled capsule above an outlined capsule, inside the safe zone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M42,38h24a8,8 0 0 1 0,16h-24a8,8 0 0 1 0,-16z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3"
+        android:pathData="M42,60h24a8,8 0 0 1 0,16h-24a8,8 0 0 1 0,-16z" />
+</vector>

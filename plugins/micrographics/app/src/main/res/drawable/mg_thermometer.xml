@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thermometer: an I-beam with a small left-pointing triangle. Original artwork; white, tinted by the layout. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="24dp"
+    android:viewportWidth="16"
+    android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M1,2h8v2.4h-2.8v15.2H9V22H1v-2.4h2.8V4.4H1z M9,12l6,-3.8v7.6z" />
+</vector>

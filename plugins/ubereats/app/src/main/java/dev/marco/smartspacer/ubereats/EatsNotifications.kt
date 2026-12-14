@@ -48,8 +48,11 @@ data class OrderState(
         }
 
     /** "60%" */
-    fun progressText(): String? = progress?.let { "${(it * 100).toInt()}%" }
+    fun progressText(): String? = progress?.let { "${(it * 100 + FLOAT_ERROR).toInt()}%" }
 }
+
+/** Rounds down, but not past the float error of a fraction like 53/100 (which gave 52%) */
+private const val FLOAT_ERROR = 0.001f
 
 object OrderStore {
     /** The live order, or null. Compose state, so the settings preview follows it live. */
