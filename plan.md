@@ -211,6 +211,8 @@ Inspection of the Uber ride plugin on the PR branch found that the notification 
 
 ## Owner decision — Micrographics-first settings recovery (2026-12-07)
 
+> **Historical context.** The section below records the owner decision from PR #8. Its font preference (Normal / Geist) and countdown graphics have since been dropped. Where it differs from [Micrographics pilot — authoritative plan](#micrographics-pilot--authoritative-plan-2026-12-07) (phase lettering, data contract, renderer findings), the authoritative plan wins. In particular, PR #8's "Phase C" (live data) is now **Phase D**; Phase C is device validation.
+
 **Status: revised design and development order approved; this documentation change does not itself authorize code changes.** This replaces the Transit-first pilot and supersedes conflicting older rollout instructions. Micrographics is the first implementation and validation environment for the pending shared settings fixes. Do not migrate or redesign Transit GO, Uber Eats, or Uber Rides in the initial batch, merge PR #6 or #7 wholesale, or include Uber numeric progress.
 
 ### Shared settings recovery
@@ -253,5 +255,363 @@ Inspection of the Uber ride plugin on the PR branch found that the notification 
 
 Opus is technical lead: architecture, sequencing, complex debugging, review, approval gates and final diff/validation review. Delegate every suitable task to Sonnet (including routine source inspection, documentation, implementation and focused tests when authorized). Use bounded tasks with acceptance criteria, avoid overlapping edits, reuse previous findings, batch changes, and report blockers. Do not assume subagents are available; if unavailable, report that limitation. Read repository and plugin rules; prohibit custom frameworks where maintained alternatives exist, unexplained hardcoded UI values, duplicated components/motion, unapproved architecture changes, speculative abstractions, unreviewed licenses, excessive CI, and implementation without acceptance criteria.
 
+## Micrographics pilot — authoritative plan (2026-12-07)
 
-Made by ChatGPT
+**Status:** current owner direction. Supersedes the Transit-first pilot and, where they conflict, the PR #8 notes above. Transit GO, Uber Eats and Uber Rides stay unchanged during this pilot. No merge, release, tag, version bump, signing change or registry update is authorized.
+
+### Scope
+
+Micrographics is a new, independent, deliberately small Smartspacer plugin. It is also the first consumer of the corrected shared settings presentation module.
+
+- **Target:** a two-line custom RemoteViews target, all upper case, in the system monospace font, sized like Smartspacer's own targets (18sp and 14sp text, 9dp between lines, 56dp high).
+  - Line 1: weekday, a filled day-of-month pill, an outlined month pill, a thermometer and temperature, the unit (C or F) in an outlined circle, a weather symbol and the condition in a filled pill.
+  - Line 2: a short vertical bar and the event title; on the right, the status inside an L-shaped bracket.
+  - Transparent background, no blur, no clock, and a standard two-line Basic template fallback.
+  - A third or fourth line was considered and is deferred by the owner.
+- **One appearance preference: target font**, Normal (system default, the default) or Monospace. Geist was requested but cannot be rendered: a host inflates the layout with a restricted context and ignores the plugin's `@font` resources (seen on the Pixel 7, Smartspacer 1.11.6).
+- **Settings:** the original Transit GO / Uber Eats Material 3 Expressive design, consisting of:
+  - dynamic color;
+  - the established typography;
+  - the scroll-driven translucent Haze header with its shadow;
+  - the original preview container;
+  - section headers;
+  - shaped icon containers;
+  - native controls;
+  - the SourceCode pill with tap and pull-to-open takeover.
+- **Preview:** the official `SmartspacerView` renders the real target model inside the original preview container.
+- **Not introduced:** a standalone widget app, Smartspacer fork, custom renderer, animation framework, backend, continuous service, extra appearance settings, or unnecessary permissions. The pilot has **no permissions** at all.
+
+### Module layout and identity
+
+| Item | Value |
+|---|---|
+| Gradle module | `:micrographics` → `plugins/micrographics/app` |
+| applicationId / namespace | `dev.marco.smartspacer.micrographics` |
+| Target provider authority | `dev.marco.smartspacer.micrographics.target` |
+| Version | `0.1.0` / versionCode `100` (pre-release pilot; not published) |
+| Future tag format | `micrographics-v<version>` — added to CLAUDE.md only when a release is approved |
+| Shared presentation module | `:settings-ui` → `settings-ui/`, namespace `dev.marco.smartspacer.settings` (Android library) |
+| SDKs | `sdk-plugin:1.1.2` (app), `sdk-client:1.2` (`:settings-ui`, renderer only) |
+
+- The existing `:shared` module stays owned by `:uber`. `:settings-ui` is a new module; only `:micrographics` depends on it during the pilot.
+- Signing follows the repository convention: a release key from environment variables (alias `smartspacer-plugins`), otherwise the debug key. The pilot APK is a debug-signed test artifact.
+
+### Micrographics data contract (prototype — Opus reviewed)
+
+The contract is typed, pure Kotlin, and independent of rendering and providers. It contains only what rendering needs. Derived values are computed from these inputs plus `now: Instant` and `zone: ZoneId`, which are passed at render time and not stored.
+
+```kotlin
+enum class TemperatureUnit { CELSIUS, FAHRENHEIT }
+
+// Small normalized vocabulary: enough to pick a symbol and a localized label.
+// Providers map their own vocabulary here; anything unmapped is UNKNOWN (no symbol, no label).
+enum class WeatherCondition { CLEAR, PARTLY_CLOUDY, CLOUDY, FOG, DRIZZLE, RAIN, SNOW, THUNDERSTORM, UNKNOWN }
+
+data class Weather(
+    val temperature: Double?,       // in `unit`; null when the provider gave a condition only
+    val unit: TemperatureUnit,
+    val condition: WeatherCondition,
+    val observedAt: Instant,        // freshness
+)
+
+data class CalendarEvent(
+    val title: String,
+    val start: Instant,
+    val end: Instant,
+    val allDay: Boolean,
+)
+
+sealed interface CalendarState {
+    data object Unavailable : CalendarState                      // not integrated / query failed
+    data object PermissionDenied : CalendarState
+    data class Available(val events: List<CalendarEvent>) : CalendarState  // empty = free schedule
+}
+
+data class MicrographicsData(
+    val date: LocalDate,            // system local date
+    val weather: Weather?,          // null = unavailable
+    val calendar: CalendarState,
+)
+```
+
+The contract does not store any of the following; each is derived:
+
+- weekday and month abbreviations;
+- formatted temperature;
+- countdown text;
+- event status;
+- localized strings;
+- a second copy of the current time.
+
+A provider that offers a single "next event" fits as a one-element `events` list. The list exists only so that the precedence rules below stay a pure, testable function.
+
+#### Derivation rules
+
+- **Date.** The weekday abbreviation, day-of-month and month abbreviation come from `date` with `java.time` and the current locale.
+- **Weather.**
+  - Weather is shown only when it is non-null, `now - observedAt <= WEATHER_STALE_AFTER`, and `condition != UNKNOWN`.
+  - `WEATHER_STALE_AFTER` is set to 3 h and is *proposed*; it is finalized in Phase D.
+  - Temperature is shown only when it is non-null and finite. It is rounded half-up to an integer and formatted with a locale number plus `°`. The unit is shown beside it, as C or F.
+- **Calendar.** `CalendarState` maps to a `SecondaryLine` as follows:
+  - `Unavailable` / `PermissionDenied` → `Hidden`. This omits calendar information; it never claims an empty schedule.
+  - `Available(empty)`, or no event still relevant today → `Free`.
+  - An event is *relevant* when `end > now` and it starts on today's local date or is ongoing.
+- **Precedence among relevant events:**
+  1. an ongoing timed event (`start <= now < end`), choosing the one that ends earliest;
+  2. the next upcoming timed event, by earliest start;
+  3. an all-day event.
+
+  Timed events win over all-day events.
+- **Secondary line variants:**
+  - `Ongoing(title, remaining)`: shows the remaining time ("ends in 20m").
+  - `Upcoming(title, until)`: used when `0 < start - now <= COUNTDOWN_THRESHOLD`. `COUNTDOWN_THRESHOLD` is 60 min (proposed).
+  - `Later(title, start)`: shows the localized start time in the system 12/24 h format.
+  - `AllDay(title)`: shows "all day".
+- **Countdown rounding.** Minutes are rounded up, so the line never shows "0 min" before the start. At the threshold boundary, exactly 60 min is `Upcoming`, and 60 min + 1 s is `Later`. Durations of 60 minutes or more are shown as hours and minutes.
+- **Long titles.** A single line is ellipsized at the end by the TextView. The countdown and time are separate views, so they are never truncated.
+- **Lock-screen privacy.** The pilot uses only synthetic titles. Phase D must decide on the privacy behavior: honor the calendar's visibility and access level, and hide titles in redacted or lock-screen contexts where Smartspacer exposes that.
+
+#### Synthetic vs production data
+
+- `SampleData` holds clearly synthetic fixtures (for example, the event "Sample event", a synthetic temperature and condition). Synthetic data is used only:
+  - in the settings preview, which is labelled "Example";
+  - in debug builds of the target, through `BuildConfig.DEBUG` during Phases A–C.
+- Debug builds also have a sample-state selector in settings (upcoming, ongoing, later, no events left, calendar unavailable) for device checks. It lives in `src/debug`; `src/release` holds empty counterparts.
+- Release builds of the target use the real system date, with `weather = null` and `calendar = Unavailable` until Phase D integrates real sources. Production data is never fabricated.
+
+### Rendering design (Phase A)
+
+- **Target template.**
+  - `TargetTemplate.RemoteViews(remoteViews, fallback = TargetTemplate.Basic(...))` (sdk-core 1.1.2). The fallback cannot itself be a RemoteViews template.
+  - The Basic fallback shows the date and the weather summary as the title, and the secondary line as the subtitle, using the same derivation.
+- **Host support (upstream `CompatibilityRepository`).**
+  - Custom RemoteViews render in Smartspacer's own widget and in client-SDK launchers.
+  - The native Pixel launcher and lock screen are supported only on Android 16 QPR ("Baklava") and later.
+  - All other surfaces show the Basic fallback.
+  - None of this is assumed for the device; it is verified in Phase C.
+- **Font.** One layout with no `fontFamily`. Monospace is applied as a `TypefaceSpan` on each text (`TargetRemoteViews`), which survives RemoteViews and a restricted context.
+- **Host inflation.** The root's `layout_*` values are literals, because the host resolves them against its own resources. The root sets `layout_gravity="center_vertical"`, because the host's FrameLayout ignores its own gravity, and sets no `android:theme`. Unit tests guard all of this.
+- **Foreground contrast.**
+  - The client SDK and Smartspacer place plugin RemoteViews inside `remoteviews_wrapper_light`/`_dark`, whose `android:theme` is `Theme.DeviceDefault.Light` or `Theme.DeviceDefault`.
+  - Plugin views therefore use theme attributes (`?android:attr/textColorPrimary`, with `?android:attr/textColorPrimaryInverse` for text on the filled capsule) and tint drawables from the same attributes. This avoids hardcoding a text color.
+  - A DayNight theme on the root produced dark text on a dark wallpaper on device, so it was removed. **Owner device review (2026-12-07): the target does not follow Smartspacer's colour.** See [Owner device review](#owner-device-review--two-line-redesign-2026-12-07), item R6.
+- **Graphics.**
+  - Original, flat drawables: capsules, the unit circle, a thermometer, one weather symbol per `WeatherCondition` except `UNKNOWN`, the event bar and a stretchable L bracket.
+  - No Nothing assets are copied.
+- **Size.** Text sizes, line spacing and the 56dp minimum height follow upstream Smartspacer (sources cited in `res/values/dimens.xml`). The host already pads the sides. The root wraps its content above that minimum, so large font scales are not clipped.
+
+### Shared settings presentation module (Phase B)
+
+The module is extracted from the original `main` sources (Transit GO, byte-equivalent to Uber Eats). PR #6's `SettingsUi.kt` is a renderer reference only. Only what Micrographics uses goes into `:settings-ui`:
+
+| Original (main) | Shared component |
+|---|---|
+| `SettingsTheme.kt` + Google Sans Text TTFs | `SettingsTheme` (MaterialExpressiveTheme, dynamic color, expressive motion, original typography) |
+| `TransitGoSettingsTokens.kt` (generic part) | `SettingsTokens` (header blur 8→28dp over 240dp, tint alpha 0.72, shadow, chip heights 40/64dp, gaps) |
+| `SettingsMotion.kt` | `rememberPullToOpen` / `PullToOpen` (unchanged behavior) |
+| `SettingsComponents.kt` | `SectionHeader`, `Position`/`shape()`, `SettingRow`, `IconBadge`, `RowTexts` (and `FadingText` only if used) |
+| `TransitGoSettingsScreen.kt` L144-475 | `SettingsScaffold` (LargeTopAppBar, Haze header and shadow, LazyColumn, measured footer gap, touch tracking), `SourceChip`, `SourceLabel`, `SourceTakeover` |
+| `SettingsPreview.kt` container + PR #6 renderer host | `PreviewContainer` (original Surface: 32dp shape, blended colors, 1.5dp border, `animateContentSize`, "Example" label) and `SmartspacerTargetPreview` (`AndroidView` + `SmartspacerView.setTarget(target, null, tint, false)`) |
+
+The following stay in `:micrographics`:
+
+- preferences and their persistence;
+- the target builder;
+- sample data;
+- strings;
+- the source URL;
+- footer key lists;
+- the debug-only sample-state selector.
+
+#### Corrections relative to PR #6
+
+The following are restored or fixed:
+
+- the original typography;
+- the scroll-driven blur and shadow;
+- the original pill and takeover gesture;
+- the icon containers;
+- the original preview container;
+- a preview tint that matches the container's content color, `onPrimaryContainer`.
+
+#### Preview safety
+
+- Preview targets are built by the same builder with `isPreview = true`. That build uses:
+  - a stable synthetic id, `micrographics_settings_preview`;
+  - no `TapAction` on the target, header, subtitle or complications;
+  - no `setOnClickPendingIntent` inside the RemoteViews;
+  - no notification metadata.
+- A unit test asserts that there are no actions or pending intents. A null listener alone is not relied on, because the SDK runs the action when the listener is null.
+
+#### Preview transitions
+
+- Prior probes showed that outgoing overlay transitions around `setTarget` crash: the SDK destroys the child lifecycle and `BoundView` then reattaches. Do not use AndroidX `Transition`s or outgoing `AnimatedContent` around the renderer.
+- Pilot approach: one long-lived `SmartspacerView`, with `setTarget` called on change and keyed by `(target, tint)`. The container keeps `animateContentSize`.
+- A whole-view incoming fade is evaluated on device. Per-field parity with the original transitions is a known gap, and is reported to the owner rather than replaced by a custom framework.
+
+### Acceptance criteria
+
+**Phase A (static target):**
+
+- the module builds;
+- the target is discoverable in Smartspacer;
+- the layout renders two lines at 56dp without clipping, in English and Spanish;
+- the background is transparent;
+- contrast works;
+- the Basic fallback shows on unsupported surfaces;
+- there are no permissions;
+- unit tests cover the data contract.
+
+**Phase B (settings pilot):**
+
+- the original look is preserved: header blur and shadow, preview container, icon badge, Source pill tap and pull;
+- the official renderer shows the real target;
+- in debug builds, the sample-state selector updates the preview and, via `notifyChange`, the target;
+- the preview is inert.
+
+**Phase C (device, owner):** the checklist in the brief:
+
+- Pixel lock screen;
+- the Smartspacer widget;
+- AOD;
+- discovery;
+- all five sample states;
+- widget colour forced white and black;
+- clipping and long text;
+- light and dark;
+- tint;
+- preview sizing;
+- rapid switching of sample states;
+- recreation;
+- safe taps;
+- fallback;
+- Haze;
+- the Source pill.
+
+Each item is recorded as PASS, FAIL or NOT TESTED with the device and Android version.
+
+### Tests (current phase only)
+
+- Pure JVM tests:
+  - date parts in English and Spanish;
+  - temperature rounding and non-finite values;
+  - missing, stale and unknown weather;
+  - calendar unavailable versus permission denied versus empty;
+  - ongoing beats upcoming, and timed beats all-day;
+  - countdown boundaries (1 min, 60 min, 60 min + 1 s);
+  - long titles kept intact in the model;
+  - synthetic data only in debug or preview;
+  - the five calendar states, 12/24 h, Spanish wording and long titles.
+- Android-resource checks: host inflation rules, no app fonts, the selector absent from shipped sources, and lint.
+- Preview safety test on the built target.
+- Not claimed by CI: visual fidelity, lock-screen compatibility, real data.
+
+### Agent assignments (this session)
+
+- **Opus (lead):** contract and architecture, sequencing, renderer investigation, review of every diff against the rules, final validation.
+- **Sonnet A** (also performed the SDK research): Phase A — `:micrographics` module, contract, formatting, layouts, drawables, provider, tests.
+- **Sonnet B** (also performed the settings inventory): Phase B — `:settings-ui` extraction, then the Micrographics settings screen.
+
+Edits never overlap. `settings.gradle` and the CI workflow are edited by Opus.
+
+### Owner device review — two-line redesign (2026-12-07)
+
+The owner reviewed the two-line target on the Pixel 7 (Smartspacer 1.11.6, home-screen widget). **Status (2026-12-14):**
+
+| Item | State |
+|---|---|
+| R1 one weight | Done (no `textStyle`; unit test) |
+| R3 always two lines | Done ("No calendar" / "Sin calendario") |
+| R4 font option | Done, as Normal (default) / Monospace, one layout plus a span |
+| R2 spacing | Open: needs a side-by-side on a device |
+| R5 temperature range, R6 host colour, R7 lock-screen date, R8 glyphs | Open, not started |
+
+**R5 — Thermometer shows the day's temperature range.**
+- Clarification from the owner: the "I" glyph is the day's range, low to high, with a marker at the current temperature. It is not a decorative thermometer.
+- Data contract: add `dailyLow` and `dailyHigh` (nullable) to the weather model. Synthetic samples get plausible values.
+- Rendering:
+  - The marker position is `(current − low) / (high − low)`, clamped to 0..1 and quantized to a few levels (proposed: 5).
+  - It is drawn with a `level-list` drawable and `setInt(id, "setImageLevel", level)`, which is allowed in RemoteViews.
+  - When the range is missing or `high == low`, the glyph shows no marker, so it never shows a wrong position.
+- Tests: the boundaries (below low, above high, equal low and high, missing range), rounding and the level mapping.
+- Real low and high values depend on the Phase D weather source.
+
+**R6 — Colour does not follow Smartspacer.**
+- Finding (owner, on device): the text and glyph colour do not follow Smartspacer's widget colour.
+- This is consistent with the source reading: the host's RemoteViews context returns the plugin's theme, so theme attributes resolve to ours, not the host's.
+- Research before any code, in order of preference:
+  1. `RemoteViews.setColorAttr` / `setColorStateListAttr` (API 31+). These resolve an attribute in the context where the views are applied. Test whether that context carries Smartspacer's light or dark wrapper theme.
+  2. Whatever Smartspacer or the plugin SDK passes to providers or renderers about the tint (for example the light or dark wrapper, or a tint value). Cite the source before relying on it.
+  3. Fallbacks, each with its trade-off documented: `WallpaperManager` colour hints (`HINT_SUPPORTS_DARK_TEXT`), or system night mode.
+- No hardcoded colours. The result is checked on device with Smartspacer's widget colour forced to white and then to black, and the evidence goes back to the owner before an approach is chosen.
+
+**R7 — Duplicate date on the Pixel lock screen.**
+- Finding: the Pixel lock screen draws its own date above Smartspace. This is system UI and not controllable, so Micrographics' date appears twice there.
+- Options:
+  - **A. Two targets:** "Micrographics" (with the date) for the home screen, and "Micrographics — lock screen" (no date) for the lock screen. This is simple and needs no per-instance state.
+  - **B. One target added twice:** `allowAddingMoreThanOnce` plus a per-instance "Show date" setting keyed by `smartspacerId`. This is cleaner in the target list, but needs per-instance preferences and a config activity.
+- Either option relies on Smartspacer letting the user choose home or lock visibility per target. **Verify that in Smartspacer 1.11.6 first.** If it does not, neither option avoids the duplicate on its own, and the owner is told before anything is built.
+- Without the date, line 1 starts with the weather group. Same start alignment, same height.
+- Recommendation: **A** if per-surface visibility exists, because it is simpler and has no per-instance state.
+
+**R8 — Smaller items.**
+- The sun glyph reads small. Glyphs are sized to Smartspacer's 18sp icon, with the drawing filling its viewport consistently across the eight weather glyphs.
+- The mockup differences Sonnet flagged stay open for the owner's visual check:
+  - no speech-bubble tail;
+  - a uniform bracket stroke;
+  - FAIR/VARIABLE wording;
+  - "SUNNY" at night.
+
+**Phase C additions.** Add these to the device checklist:
+- one weight everywhere;
+- side-by-side spacing against a native target;
+- the two-line layout in every state, with no centred single line;
+- both font options;
+- the range marker at low, mid and high;
+- colour with the widget forced to white and to black;
+- the lock-screen variant without the date.
+
+### Open decisions for the owner
+
+1. **Google Sans Text licence.** The original settings typography is not under a recorded licence. It already ships in Transit GO and Uber Eats, and the pilot reuses it in `:settings-ui` as the visual baseline. Redistribution terms must be confirmed before a public release.
+2. **Weather source (Phase D).** Smartspacer exposes no weather to third-party plugins; it scrapes Google's At a Glance internally. A source must be chosen. Options:
+   - a public on-device provider, if one exists;
+   - reading an installed weather app's notification or widget;
+   - a network API, which would need Internet permission and approval.
+3. **Calendar (Phase D).**
+   - Whether the plugin takes `READ_CALENDAR`;
+   - which calendars are included (proposed: visible calendars);
+   - the privacy behavior for titles on the lock screen.
+4. **Thresholds.** Countdown threshold (60 min) and weather staleness (3 h): approve or adjust.
+5. **Preview transitions.** Whole-view incoming fade versus investing in per-field parity.
+6. **Geist.** Keep Normal / Monospace, or approve drawing the text as images so Geist can show (a design change: loses host text scaling and accessibility unless handled).
+7. **Lock screen and home (R7).** Choose two targets (A) or one target with a per-instance setting (B). This waits on checking whether Smartspacer has per-surface visibility.
+
+### Baseline and PR disposition (2026-12-14)
+
+Branch `feat/micrographics-recovery` = PR #8 head (`0575292`, on current `main`) plus the pilot and the fixes below. Nothing was closed, deleted or merged.
+
+| Work | Disposition |
+|---|---|
+| PR #8 (plan) | Retained: it is the base of this branch |
+| PR #6 (shared settings, SDK renderer) | Superseded for settings; the renderer approach and inert-preview rule are kept. Uber percentage and Uber settings screen deferred |
+| PR #7 (Uber settings fidelity) | Deferred to the rollout; reference only |
+| PR #5 (model routing docs) | Independent; owner decides |
+| `codex/settings-motion-preview` | Deferred |
+| Uncommitted Uber Eats work on `codex/ubereats-custom-order-notification` | Not included, not touched. It edits `EatsNotifications.kt`, as the percentage fix here does (different lines) |
+| `.claude/worktrees/micrographics` (uncommitted pilot from Windows) | Copied into this branch; left in place (its git link points to the Windows path) |
+
+### Existing-plugin fixes (2026-12-14)
+
+| Plugin | Fix | Evidence |
+|---|---|---|
+| Uber Rides | Settings for a second Target instance edited the first (`singleInstance` without `onNewIntent`) | `ConfigurationReuseTest` failed before, passes after |
+| Uber Rides | Logs carried notification keys (release) and all extra values (debug) | Code review |
+| Uber Rides | Notification updates could apply out of order | Code review; no test reproduces it |
+| Uber Eats | 53% and 59% were shown as 52% and 58% | `OrderStateProgressTest` failed before |
+| Transit GO | View ids were cached across Transit app updates | Code review; hardening |
+
+Reported, not changed (needs real notifications):
+
+- Uber Eats: in the Uber app, food wording with "driver" or "rider" is rejected unless the channel names food. A remembered food key stays food if Uber reuses it without removing it.
+- Uber Rides: a food order posted by the Uber app can score as a trip. Two very fast preference toggles could lose one write.

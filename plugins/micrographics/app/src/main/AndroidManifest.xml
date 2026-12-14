@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- No permissions: the plugin reads nothing beyond the system date (Phase D adds real data
+         sources only after the owner approves them). -->
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:localeConfig="@xml/locales_config"
+        android:theme="@android:style/Theme.DeviceDefault.DayNight">
+
+        <!-- Settings: opened from the app drawer and from the target's settings in Smartspacer -->
+        <activity
+            android:name=".MicrographicsSettingsActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Material.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Smartspacer target -->
+        <provider
+            android:name=".MicrographicsTargetProvider"
+            android:authorities="dev.marco.smartspacer.micrographics.target"
+            android:exported="true"
+            android:permission="com.kieronquinn.app.smartspacer.permission.ACCESS_SMARTSPACER_TARGETS">
+            <intent-filter>
+                <action android:name="com.kieronquinn.app.smartspacer.TARGET" />
+            </intent-filter>
+        </provider>
+    </application>
+</manifest>

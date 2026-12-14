@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debug builds only: the sample-state selector -->
+    <string name="debug_sample_section">Sample state (debug)</string>
+    <string name="debug_sample_upcoming">Upcoming event</string>
+    <string name="debug_sample_ongoing">Ongoing event</string>
+    <string name="debug_sample_later">Later today</string>
+    <string name="debug_sample_all_clear">No events left</string>
+    <string name="debug_sample_no_calendar">Calendar unavailable</string>
+</resources>

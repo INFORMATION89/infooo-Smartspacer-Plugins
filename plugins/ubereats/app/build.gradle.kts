@@ -9,6 +9,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         applicationId = "dev.marco.smartspacer.ubereats"
         minSdk = 29
         targetSdk = 36
@@ -66,4 +67,6 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.11.0")
 
     testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }

@@ -11,6 +11,14 @@ import android.app.Notification
 internal object TransitGoLogic {
     private val bikesPattern = Regex("""^(\d+)\s+(bikes?|bicis?)$""", RegexOption.IGNORE_CASE)
 
+    // A clock time inside a label in any language: "6:12", "18:05", "6:12 AM", "6:12 p.m.". The
+    // space before AM/PM can be a regular, non-breaking or narrow no-break space (Android 14+).
+    private val timePattern =
+        Regex("""\d{1,2}:\d{2}([\s\u00A0\u202F]*[aApP]\.?[\s\u00A0\u202F]?[mM]\.?)?""")
+
+    /** Just the time from Transit's "Arrive at 6:12 AM" label, or null if it has none */
+    fun arrivalTime(label: String): String? = timePattern.find(label)?.value?.trim()
+
     const val FEW_BIKES = 3
     const val CAUTION = "\u26A0\uFE0E"
 

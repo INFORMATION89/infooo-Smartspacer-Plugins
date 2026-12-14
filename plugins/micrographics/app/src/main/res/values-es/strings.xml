@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Micrographics</string>
+    <string name="target_label">Micrographics</string>
+    <string name="target_description">La fecha, el tiempo y tu próximo evento en dos líneas</string>
+
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_short_minutes">%1$dm</string>
+    <string name="duration_short_hours">%1$dh</string>
+    <string name="duration_short_hours_minutes">%1$dh %2$dm</string>
+    <string name="ends_in">termina en %1$s</string>
+    <string name="upcoming_in">en %1$s</string>
+
+    <!-- The second line. Shown in upper case; keep them short: line 1 and the status do not wrap -->
+    <string name="secondary_free">Todo libre</string>
+    <string name="secondary_all_day">Todo el día</string>
+    <string name="secondary_no_calendar">Sin calendario</string>
+
+    <string name="fallback_date">%1$s %2$s %3$s</string>
+    <string name="fallback_date_weather">%1$s · %2$s</string>
+    <string name="fallback_weather">%2$s %1$s</string>
+    <string name="fallback_secondary">%1$s · %2$s</string>
+
+    <string name="weather_clear">Soleado</string>
+    <string name="weather_partly_cloudy">Variable</string>
+    <string name="weather_cloudy">Nublado</string>
+    <string name="weather_fog">Niebla</string>
+    <string name="weather_drizzle">Llovizna</string>
+    <string name="weather_rain">Lluvia</string>
+    <string name="weather_snow">Nieve</string>
+    <string name="weather_thunderstorm">Tormenta</string>
+
+    <string name="sample_event_title">Evento de ejemplo</string>
+
+    <!-- Settings screen -->
+    <string name="font_section">Fuente del objetivo</string>
+    <string name="font_normal">Normal</string>
+    <string name="font_monospace">Monoespaciada</string>
+    <string name="source_code">Código fuente</string>
+</resources>

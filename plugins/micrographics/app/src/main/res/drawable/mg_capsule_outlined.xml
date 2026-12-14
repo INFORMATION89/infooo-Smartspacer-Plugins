@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Outlined capsule (month). White placeholder stroke; the layout tints it.
+     The explicit transparent fill matters: with backgroundTint, a shape with no solid fill is
+     tinted solid, which hid the month text on device. SRC_IN tint leaves transparent pixels empty. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@android:color/transparent" />
+    <stroke
+        android:width="@dimen/mg_stroke"
+        android:color="#FFFFFFFF" />
+    <corners android:radius="@dimen/mg_capsule_radius" />
+</shape>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Micrographics</string>
+    <string name="target_label">Micrographics</string>
+    <string name="target_description">Date, weather and your next event in two lines</string>
+
+    <!-- Durations: minutes under an hour, otherwise hours and minutes -->
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_short_minutes">%1$dm</string>
+    <string name="duration_short_hours">%1$dh</string>
+    <string name="duration_short_hours_minutes">%1$dh %2$dm</string>
+    <string name="ends_in">ends in %1$s</string>
+    <string name="upcoming_in">in %1$s</string>
+
+    <!-- The second line. Shown in upper case; keep them short: line 1 and the status do not wrap -->
+    <string name="secondary_free">All clear</string>
+    <string name="secondary_all_day">All day</string>
+    <string name="secondary_no_calendar">No calendar</string>
+
+    <!-- Basic fallback (hosts that cannot render the custom layout) -->
+    <string name="fallback_date">%1$s %2$s %3$s</string>
+    <string name="fallback_date_weather">%1$s · %2$s</string>
+    <string name="fallback_weather">%2$s %1$s</string>
+    <string name="fallback_secondary">%1$s · %2$s</string>
+
+    <string name="weather_clear">Sunny</string>
+    <string name="weather_partly_cloudy">Fair</string>
+    <string name="weather_cloudy">Cloudy</string>
+    <string name="weather_fog">Fog</string>
+    <string name="weather_drizzle">Drizzle</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_thunderstorm">Storm</string>
+
+    <!-- Synthetic example content (debug builds and the settings preview only) -->
+    <string name="sample_event_title">Sample event</string>
+
+    <!-- Settings screen -->
+    <string name="font_section">Target font</string>
+    <string name="font_normal">Normal</string>
+    <string name="font_monospace">Monospace</string>
+    <string name="source_code">Source code</string>
+</resources>
