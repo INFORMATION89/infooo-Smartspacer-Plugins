@@ -101,6 +101,7 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
             try {
                 it.logForDebugging()
             }catch (e: Exception) {
+                //Never log the notification key or the throwable: both can carry Uber content
                 Log.d(TAG, "Unable to log notification (${e.javaClass.simpleName})")
             }
         }
@@ -335,15 +336,21 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
                 id.toString()
             }
         }
-        //Structure only: never the notification's text, names, places or keys
-        val extraTypes = n.extras?.keySet()?.sorted()?.joinToString { key ->
-            val value = runCatching { n.extras.get(key) }.getOrNull()
-            "$key:${value?.javaClass?.simpleName ?: "null"}"
+        //Key names and value types only: never the extra values, the notification key or its id
+        val extraTypes = n.extras?.let { bundle ->
+            bundle.keySet().sorted().joinToString { key ->
+                val type = try {
+                    bundle.get(key)?.javaClass?.simpleName ?: "null"
+                }catch (e: Exception) {
+                    "unreadable"
+                }
+                "$key:$type"
+            }
         }
-        Log.d(TAG, "flags=0x${n.flags.toString(16)} category=${n.category} " +
-                "channel=${n.channelId} content=${layoutName(n.contentView)} " +
-                "big=${layoutName(n.bigContentView)} headsUp=${layoutName(n.headsUpContentView)} " +
-                "extraTypes=[$extraTypes]")
+        Log.d(TAG, "notification: source=$packageName flags=0x${n.flags.toString(16)} " +
+                "category=${n.category ?: "none"} channel=${n.channelId ?: "none"} " +
+                "content=${layoutName(n.contentView)} big=${layoutName(n.bigContentView)} " +
+                "headsUp=${layoutName(n.headsUpContentView)} extraTypes=[$extraTypes]")
     }
 
 }
