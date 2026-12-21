@@ -23,6 +23,28 @@ internal object UberFoodNotificationClassifier {
     }
 }
 
+/** Matches the dedicated layout observed on Uber Eats' persistent order notification. */
+internal object UberEatsPersistentOrderLayout {
+    private const val TEMPLATE = "android.app.Notification\$DecoratedCustomViewStyle"
+    private const val LAYOUT_NAME = "ub__persistent_push_layout"
+    // The observed live notification refreshed about every minute but stayed posted after delivery.
+    private const val REFRESH_TIMEOUT_MILLIS = 3 * 60 * 1000L
+
+    fun expiresAt(postTime: Long): Long = postTime + REFRESH_TIMEOUT_MILLIS
+
+    fun matches(
+        sourcePackage: String,
+        template: String?,
+        collapsedLayoutId: Int?,
+        expandedLayoutId: Int?,
+        layoutName: (Int) -> String?
+    ): Boolean = sourcePackage == EatsListener.EATS_PACKAGE &&
+        template == TEMPLATE &&
+        collapsedLayoutId != null &&
+        collapsedLayoutId == expandedLayoutId &&
+        layoutName(collapsedLayoutId) == LAYOUT_NAME
+}
+
 /** Scoring inputs extracted from Android notifications so the decision is easy to unit-test. */
 internal object OrderNotificationScoring {
     fun score(
