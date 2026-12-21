@@ -6,7 +6,7 @@ This file is the handoff for the next coding session. Follow [rules.md](rules.md
 
 - Repository: `INFORMATION89/infooo-Smartspacer-Plugins`
 - Module: `:transitgo` (`plugins/transitgo/app`)
-- Working branch: `migration/add-ubereats-transitgo-monorepo`
+- Working branch: the migration branch is merged; start a focused branch for further work
 - Imported source: `INFORMATION89/Transit-GO-Smartspacer` branch `fix/privacy-safe-diagnostics`, commit `23cdbd42ce508f93e759bc7202c45837ff8a2e2b`
 - Code baseline originally audited: `6b0cf834385c9da76e177d6089cd702d7a9a7bf7` (2026-11-17)
 - Application version at audit: `1.3.1` (`versionCode = 10301`)
@@ -15,7 +15,7 @@ This file is the handoff for the next coding session. Follow [rules.md](rules.md
 - **Phases 3–4 — integration and rendering hardening:** code changes are implemented. The package/channel/RemoteViews assumptions are centralized, the fixed 1080 px width was replaced with a display-resource-based width, rendered bitmaps are capped at 512 px, and the ID cache is synchronized. Device-level behavior is not yet verified.
 - **Phase 6 — settings architecture:** extraction is complete. The Activity, Compose coordinator, preview, reusable components, motion/gesture behavior, theme/typography, and visual tokens now live in focused files; no second settings destination was added.
 - **Standalone verification:** unit tests, Android Lint, and release APK assembly passed in the source repository's Build workflow #48 after the refactor.
-- **Monorepo verification:** passed in Build plugin suite [#10](https://github.com/INFORMATION89/infooo-Smartspacer-Plugins/actions/runs/45717957032): `:transitgo:testDebugUnitTest`, lint across all plugins, `:transitgo:assembleRelease`, and the `transit-go-plugin` artifact upload all succeeded. Build suite #12 attempt 2 is repeating the pipeline after the final Uber Eats classifier tests.
+- **Monorepo verification:** passed in Build plugin suite [#10](https://github.com/INFORMATION89/infooo-Smartspacer-Plugins/actions/runs/45717957032): `:transitgo:testDebugUnitTest`, lint across all plugins, `:transitgo:assembleRelease`, and the `transit-go-plugin` artifact upload all succeeded. Later suites passed the full pipeline; the root plan records the latest CI evidence.
 - **Still open:** extend parser/lifecycle coverage, verify localized bike wording only against real Transit strings, and perform device checks in Phase 8. Standalone CI success does not replace monorepo or device validation.
 
 ## How to resume
@@ -118,7 +118,7 @@ Before declaring the work complete:
 - Confirm source notifications are never cancelled or modified.
 - Confirm no raw route/trip content is logged or automatically persisted.
 - Confirm all ten plugin locales and sample resources remain consistent.
-- Confirm the README no longer advises users to disable Play Protect.
+- Confirm the root README still does not advise users to disable Play Protect.
 - Review the full diff and report unverified device-only behavior.
 - Update this file with completed phases and remaining work.
 

@@ -12,7 +12,7 @@ The base monorepo already contained `:uber`, `:shared`, and `:systemstubs`. The 
 ## Layout mapping
 
 - Standalone `app/` becomes `plugins/<plugin>/app/`.
-- Plugin `README.md`, `AGENTS.md`, `rules.md`, `plan.md`, `continue.md`, and `CLAUDE.md` live beside the app module.
+- Plugin `AGENTS.md`, `rules.md`, `plan.md`, `continue.md`, and `CLAUDE.md` live beside the app module. The monorepo has one `README.md`, at the repository root.
 - Registry metadata is stored in `plugins/<plugin>/plugin.json`.
 - Release notes are namespaced under `.github/release-notes-<plugin>.md`.
 - Root Gradle configuration and GitHub Actions are owned by this repository.

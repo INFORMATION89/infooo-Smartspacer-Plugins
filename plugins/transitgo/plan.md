@@ -2,14 +2,14 @@
 
 ## Current implementation progress
 
-Working branch: `migration/add-ubereats-transitgo-monorepo`. Source: `INFORMATION89/Transit-GO-Smartspacer`, branch `fix/privacy-safe-diagnostics`, commit `23cdbd42ce508f93e759bc7202c45837ff8a2e2b`. No release version, signing configuration, or official release has been changed.
+Working branch: the migration branch is merged; start a focused branch for further work. Source: `INFORMATION89/Transit-GO-Smartspacer`, branch `fix/privacy-safe-diagnostics`, commit `23cdbd42ce508f93e759bc7202c45837ff8a2e2b`. No release version, signing configuration, or official release has been changed.
 
 - **Privacy diagnostics — implemented in source:** automatic layout dumps and `LayoutDumper.kt` were removed; trip content is no longer written to normal Logcat diagnostics.
 - **Logic tests — partially complete:** `TransitGoLogicTest.kt` covers package/channel filtering, live-trip versus group-summary flags, English/Spanish bike wording, unknown wording fallback, notification-removal matching, and visible-content comparison. Listener lifecycle and RemoteViews parsing still need dedicated coverage.
 - **Integration/rendering code — implemented, device gate open:** `TransitNotificationContract.kt` centralizes package/channel and observed RemoteViews IDs. `ChipRenderer` uses display-resource width, caps output bitmaps at 512 px, synchronizes the ID cache, and avoids stack traces in logs. Validate the actual RemoteViews behavior on devices before closing this work.
 - **Settings architecture — extraction complete, visual gate open:** `SettingsActivity.kt`, `TransitGoSettingsScreen.kt`, `SettingsPreview.kt`, `SettingsComponents.kt`, `SettingsMotion.kt`, `SettingsTheme.kt`, and `TransitGoSettingsTokens.kt` have focused responsibilities. The existing single settings destination is preserved.
 - **Source CI — passed:** the standalone branch completed unit tests, Android Lint, and release APK assembly in Build run [#48](https://github.com/INFORMATION89/Transit-GO-Smartspacer/actions/runs/45710785597).
-- **Monorepo CI — passed:** Build plugin suite [#10](https://github.com/INFORMATION89/infooo-Smartspacer-Plugins/actions/runs/45717957032) completed successfully, including tests, lint across all three apps, all APK builds, and the `transit-go-plugin` artifact upload. Build suite #12 attempt 2 is repeating the pipeline after the final Uber Eats classifier tests.
+- **Monorepo CI — passed:** Build plugin suite [#10](https://github.com/INFORMATION89/infooo-Smartspacer-Plugins/actions/runs/45717957032) completed successfully, including tests, lint across all three apps, all APK builds, and the `transit-go-plugin` artifact upload. Later suites passed the full pipeline; the root plan records the latest CI evidence.
 - Earlier intermediate compile failures in the source branch were corrected; they are historical and are not evidence of the new monorepo build status.
 
 ## Baseline
@@ -72,11 +72,9 @@ The audited tree contains no `src/test` or `src/androidTest` source set. The Bui
 
 **Repair:** add unit tests for notification filtering, foreground-service/live-trip detection, state comparison, bike-count formatting, and optional RemoteViews parsing. Add test and lint tasks to the Build workflow while retaining the release APK build.
 
-### P2 — Installation instructions recommend disabling Play Protect
+### P2 — Installation instructions recommend disabling Play Protect <sub>Resolved</sub>
 
-The README provides an ADB installation route but also recommends turning off Play Protect scanning temporarily.
-
-**Repair:** remove the recommendation to disable device protection. Keep the ADB installation path and tell users to install only an APK obtained from this repository's trusted release page. Do not ask users to weaken device security to install the plugin.
+The root README installs from GitHub releases and tells users not to turn off Play Protect. It also warns that a CI-signed APK may not update an app signed with the release key.
 
 ### P3 — Hardcoded integration/UI values need clear ownership
 
@@ -93,7 +91,7 @@ Some literals are necessary: Transit package name, GO notification channel, Andr
 5. **Validate rendering dimensions.** Replace or explicitly justify the fixed 1080-pixel width and test multiple densities and screen widths.
 6. **Refactor the settings UI.** Split the large file into focused files and add a small token/theme layer. Preserve the current Material 3 look and intentional interactions.
 7. **Improve CI.** Run unit tests and lint on pull requests and pushes, in addition to building the release variant.
-8. **Fix README installation guidance.** Remove instructions to turn off Play Protect and keep the safe ADB path.
+8. **Fix README installation guidance.** Done: the root README no longer advises turning off Play Protect.
 9. **Review the result.** Compare screenshots and card states, inspect the final diff, and report any behavior that requires a real Transit GO session to validate.
 
 ## Acceptance criteria
