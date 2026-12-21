@@ -48,11 +48,14 @@ data class OrderState(
             if (min > 0) "$min min" else null
         }
 
-    /** "60%". Rounded, not truncated: 0.29f * 100 is 28.999998f, which would read "28%" */
+    /** "60%": rounded down, clamped, and corrected for float error (53/100 used to give 52%) */
     fun progressText(): String? = progress?.let {
-        "${(it.coerceIn(0f, 1f) * 100).roundToInt()}%"
+        "${(it.coerceIn(0f, 1f) * 100 + FLOAT_ERROR).toInt()}%"
     }
 }
+
+/** Rounds down, but not past the float error of a fraction like 53/100 (which gave 52%) */
+private const val FLOAT_ERROR = 0.001f
 
 object OrderStore {
     /** The live order, or null. Compose state, so the settings preview follows it live. */

@@ -11,8 +11,6 @@ import com.kieronquinn.app.smartspacer.sdk.provider.SmartspacerTargetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 interface NotificationRepository {
 
@@ -25,15 +23,15 @@ interface NotificationRepository {
 class NotificationRepositoryImpl(private val context: Context): NotificationRepository {
 
     private val scope = MainScope()
-    //Written on an IO thread and read by the Target provider on another: the write must be visible
-    @Volatile private var targetData = emptyList<TargetData>()
-    private val updateLock = Mutex()
+    //Read from Smartspacer's binder threads
+    @Volatile
+    private var targetData = emptyList<TargetData>()
+    //One at a time and in arrival order, so an older update can never replace a newer one
+    private val updates = Dispatchers.IO.limitedParallelism(1)
 
     override fun setNotifications(notifications: List<NotificationData>) {
-        scope.launch(Dispatchers.IO) {
-            updateLock.withLock {
-                updateTargetsLocked(notifications)
-            }
+        scope.launch(updates) {
+            updateTargets(notifications)
         }
     }
 
@@ -44,7 +42,7 @@ class NotificationRepositoryImpl(private val context: Context): NotificationRepo
         return true
     }
 
-    private fun updateTargetsLocked(notifications: List<NotificationData>) {
+    private fun updateTargets(notifications: List<NotificationData>) {
         targetData = notifications.map {
             it.toTargetData()
         }
