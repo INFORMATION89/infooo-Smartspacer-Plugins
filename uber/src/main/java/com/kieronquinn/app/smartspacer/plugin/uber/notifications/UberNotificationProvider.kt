@@ -103,7 +103,8 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
             try {
                 it.logForDebugging()
             }catch (e: Exception) {
-                Log.d(TAG, "Unable to log notification ${it.key}", e)
+                //Never log the notification key or the throwable: both can carry Uber content
+                Log.d(TAG, "Unable to log notification (${e.javaClass.simpleName})")
             }
         }
         //Only one trip can be active at a time, so show the single best match
@@ -111,7 +112,7 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
             try {
                 it.parse()
             }catch (e: Exception) {
-                Log.w(TAG, "Failed to parse Uber notification ${it.key}", e)
+                Log.w(TAG, "Failed to parse Uber notification (${e.javaClass.simpleName})")
                 null
             }
         }.filter {
@@ -248,7 +249,7 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
         return try {
             apply(provideContext(), null)
         }catch (e: Exception) {
-            Log.d(TAG, "Error loading RemoteViews", e)
+            Log.d(TAG, "Error loading RemoteViews (${e.javaClass.simpleName})")
             null
         }
     }
@@ -265,7 +266,7 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
         return try {
             loadDrawable(provideContext())?.toBitmapSafely()
         }catch (e: Exception) {
-            Log.d(TAG, "Unable to load icon", e)
+            Log.d(TAG, "Unable to load icon (${e.javaClass.simpleName})")
             null
         }
     }
@@ -337,24 +338,21 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
                 id.toString()
             }
         }
-        val extras = n.extras?.let { bundle ->
-            bundle.keySet().joinToString { key ->
-                val printable = try {
-                    when(val value = bundle.get(key)) {
-                        is CharSequence, is Number, is Boolean -> value.toString()
-                        null -> "null"
-                        else -> value.javaClass.simpleName
-                    }
+        //Key names and value types only: never the extra values, the notification key or its id
+        val extraTypes = n.extras?.let { bundle ->
+            bundle.keySet().sorted().joinToString { key ->
+                val type = try {
+                    bundle.get(key)?.javaClass?.simpleName ?: "null"
                 }catch (e: Exception) {
-                    "<unreadable>"
+                    "unreadable"
                 }
-                "$key=$printable"
+                "$key:$type"
             }
         }
-        Log.d(TAG, "key=$key id=$id flags=0x${n.flags.toString(16)} category=${n.category} " +
-                "channel=${n.channelId} content=${layoutName(n.contentView)} " +
-                "big=${layoutName(n.bigContentView)} headsUp=${layoutName(n.headsUpContentView)} " +
-                "extras={$extras}")
+        Log.d(TAG, "notification: source=$packageName flags=0x${n.flags.toString(16)} " +
+                "category=${n.category ?: "none"} channel=${n.channelId ?: "none"} " +
+                "content=${layoutName(n.contentView)} big=${layoutName(n.bigContentView)} " +
+                "headsUp=${layoutName(n.headsUpContentView)} extraTypes=[$extraTypes]")
     }
 
 }

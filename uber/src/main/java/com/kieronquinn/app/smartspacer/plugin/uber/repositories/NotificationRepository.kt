@@ -25,7 +25,8 @@ interface NotificationRepository {
 class NotificationRepositoryImpl(private val context: Context): NotificationRepository {
 
     private val scope = MainScope()
-    private var targetData = emptyList<TargetData>()
+    //Written on an IO thread and read by the Target provider on another: the write must be visible
+    @Volatile private var targetData = emptyList<TargetData>()
     private val updateLock = Mutex()
 
     override fun setNotifications(notifications: List<NotificationData>) {
@@ -54,7 +55,7 @@ class NotificationRepositoryImpl(private val context: Context): NotificationRepo
         val image = try {
             context.drawNotificationData(this)
         }catch (e: Exception) {
-            Log.w("UberPlugin", "Failed to render Uber target image", e)
+            Log.w("UberPlugin", "Failed to render Uber target image (${e.javaClass.simpleName})")
             null
         }
         return TargetData(notification, icon, title, subtitle, image)
