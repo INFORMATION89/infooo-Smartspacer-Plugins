@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.graphics.drawable.toBitmap
 import com.kieronquinn.app.smartspacer.sdk.provider.SmartspacerTargetProvider
+import kotlin.math.roundToInt
 
 /** The live order, as read from Uber Eats' (or the Uber app's) notification. */
 data class OrderState(
@@ -47,8 +48,10 @@ data class OrderState(
             if (min > 0) "$min min" else null
         }
 
-    /** "60%" */
-    fun progressText(): String? = progress?.let { "${(it * 100).toInt()}%" }
+    /** "60%". Rounded, not truncated: 0.29f * 100 is 28.999998f, which would read "28%" */
+    fun progressText(): String? = progress?.let {
+        "${(it.coerceIn(0f, 1f) * 100).roundToInt()}%"
+    }
 }
 
 object OrderStore {
