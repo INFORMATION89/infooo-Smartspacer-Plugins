@@ -103,4 +103,3 @@ Avoid excessive CI without weakening required coverage.
 - Do not create extra commits or push tiny sequential updates solely to trigger repeated CI runs. Consolidate fixes first.
 - For infrastructure failures, allow at most one materially different retry; if the same failure recurs, stop and report the blocker.
 - Ask for approval before an additional full CI run beyond the agreed consolidated run/follow-up. This does not waive required checks or the existing release/device acceptance criteria.
->>>>>>> origin/main
