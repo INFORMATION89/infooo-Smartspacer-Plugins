@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Uber Eats para Smartspacer</string>
     <string name="target_label">Uber Eats</string>
+    <string name="persistent_order_title">Pedido de Uber Eats</string>
     <string name="target_description">Muestra tu pedido de Uber Eats en camino</string>
 
     <!-- Settings -->

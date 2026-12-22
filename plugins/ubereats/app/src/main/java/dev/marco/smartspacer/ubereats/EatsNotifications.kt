@@ -11,6 +11,8 @@ import android.graphics.Paint
 import android.graphics.Shader
 import android.graphics.drawable.Icon
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
@@ -19,7 +21,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.graphics.drawable.toBitmap
 import com.kieronquinn.app.smartspacer.sdk.provider.SmartspacerTargetProvider
-import kotlin.math.roundToInt
 
 /** The live order, as read from Uber Eats' (or the Uber app's) notification. */
 data class OrderState(
@@ -140,15 +141,24 @@ object OrderReader {
         maxAgeMillis = TRACKED_NOTIFICATION_MAX_AGE_MS
     )
 
-    private class Candidate(val state: OrderState, val score: Int, val postTime: Long)
+    private class Candidate(
+        val state: OrderState,
+        val score: Int,
+        val postTime: Long,
+        val fallbackExpiry: Long?
+    )
 
     /** Order-looking notifications by key (usually just one); bounded and expired defensively. */
     private val candidates = LinkedHashMap<String, Candidate>()
+    private val expiryHandler = Handler(Looper.getMainLooper())
+    private var fallbackExpiryCheck: Runnable? = null
 
     private fun pruneCandidates(now: Long): Boolean {
         val cutoff = now - TRACKED_NOTIFICATION_MAX_AGE_MS
         val expiredKeys = candidates.entries
-            .filter { it.value.postTime < cutoff }
+            .filter { (_, candidate) ->
+                candidate.postTime < cutoff || candidate.fallbackExpiry?.let { it <= now } == true
+            }
             .map { it.key }
         expiredKeys.forEach(candidates::remove)
 
@@ -197,6 +207,7 @@ object OrderReader {
 
     /** Shows the best candidate, and tells Smartspacer only when something visible changed. */
     private fun publish(context: Context) {
+        scheduleFallbackExpiry(context.applicationContext)
         val best = candidates.values.maxWithOrNull(compareBy<Candidate> { it.score }.thenBy { it.postTime })?.state
         val old = OrderStore.state
         if (best == null) {
@@ -217,6 +228,21 @@ object OrderReader {
         notifyTarget(context)
     }
 
+    private fun scheduleFallbackExpiry(context: Context) {
+        fallbackExpiryCheck?.let(expiryHandler::removeCallbacks)
+        fallbackExpiryCheck = null
+        val nextExpiry = candidates.values.mapNotNull { it.fallbackExpiry }.minOrNull() ?: return
+        val check = Runnable { expireFallbackCandidates(context) }
+        fallbackExpiryCheck = check
+        expiryHandler.postDelayed(check, (nextExpiry - System.currentTimeMillis()).coerceAtLeast(0L))
+    }
+
+    @Synchronized
+    private fun expireFallbackCandidates(context: Context) {
+        pruneCandidates(System.currentTimeMillis())
+        publish(context)
+    }
+
     private fun parse(context: Context, sbn: StatusBarNotification): Candidate? {
         val n = sbn.notification
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return null
@@ -224,13 +250,18 @@ object OrderReader {
         fun text(key: String) = extras.getCharSequence(key)?.toString()?.trim()?.takeIf { it.isNotEmpty() }
 
         // Uber Eats' own text, in whatever language Uber Eats uses
-        val title = text(Notification.EXTRA_TITLE_BIG) ?: text(Notification.EXTRA_TITLE) ?: return null
+        val template = extras.getString(Notification.EXTRA_TEMPLATE)
+        val persistentOrder = n.hasPersistentOrderLayout(context, sbn.packageName, template)
+        val sourceTitle = text(Notification.EXTRA_TITLE_BIG) ?: text(Notification.EXTRA_TITLE)
+        val title = sourceTitle ?: if (persistentOrder) {
+            context.getString(R.string.persistent_order_title)
+        } else return null
         val body = text(Notification.EXTRA_TEXT) ?: text(Notification.EXTRA_BIG_TEXT) ?: text(Notification.EXTRA_SUB_TEXT)
         val shortCritical = text(EXTRA_SHORT_CRITICAL_TEXT)
         if (sbn.packageName == EatsListener.UBER_PACKAGE && !isUberFood(sbn, title, body)) return null
 
         val progress = extras.progress()
-        val isProgressStyle = extras.getString(Notification.EXTRA_TEMPLATE) == TEMPLATE_PROGRESS_STYLE
+        val isProgressStyle = template == TEMPLATE_PROGRESS_STYLE
         val isPromoted = n.flags and FLAG_PROMOTED_ONGOING != 0
         val isOngoing = n.flags and Notification.FLAG_ONGOING_EVENT != 0
         // A countdown to the expected time ("when" in the future, shown as a timer)
@@ -239,7 +270,7 @@ object OrderReader {
         }
         val courier = n.getLargeIcon()?.bitmap(context)?.circleCrop()
 
-        val score = OrderNotificationScoring.score(
+        val standardScore = OrderNotificationScoring.score(
             isProgressStyle = isProgressStyle,
             isPromoted = isPromoted,
             hasProgress = progress != null,
@@ -247,6 +278,8 @@ object OrderReader {
             hasOrderCategory = n.category in ORDER_CATEGORIES,
             hasEtaOrCriticalText = eta != null || shortCritical != null
         )
+        val usesLayoutFallback = persistentOrder && (standardScore < MIN_SCORE || sourceTitle == null)
+        val score = if (usesLayoutFallback) standardScore.coerceAtLeast(MIN_SCORE) else standardScore
 
         return Candidate(
             OrderState(
@@ -262,8 +295,26 @@ object OrderReader {
                 sourcePackage = sbn.packageName
             ),
             score,
-            sbn.postTime
+            sbn.postTime,
+            fallbackExpiry = if (usesLayoutFallback) UberEatsPersistentOrderLayout.expiresAt(sbn.postTime) else null
         )
+    }
+
+    @Suppress("DEPRECATION") // Uber Eats supplies this layout through the legacy RemoteViews fields.
+    private fun Notification.hasPersistentOrderLayout(
+        context: Context,
+        sourcePackage: String,
+        template: String?
+    ): Boolean = UberEatsPersistentOrderLayout.matches(
+        sourcePackage = sourcePackage,
+        template = template,
+        collapsedLayoutId = contentView?.takeIf { it.`package` == sourcePackage }?.layoutId,
+        expandedLayoutId = bigContentView?.takeIf { it.`package` == sourcePackage }?.layoutId
+    ) { layoutId ->
+        runCatching {
+            context.packageManager.getResourcesForApplication(sourcePackage)
+                .getResourceEntryName(layoutId)
+        }.getOrNull()
     }
 
     /** Whether a notification from the Uber app is a food order (not a ride). */
