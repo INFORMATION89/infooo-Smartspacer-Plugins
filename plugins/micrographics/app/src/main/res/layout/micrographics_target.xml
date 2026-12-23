@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The target: two lines, all upper case, one text weight.
+     The font (system default or monospace) is a span set in TargetRemoteViews. Only RemoteViews-safe views.
+
+     Sizes and spacing follow Smartspacer's own widget targets; the sources are cited in dimens.xml.
+     The host already pads the sides (its WidgetRoot style), so this layout adds none.
+
+     How a host inflates this:
+     1. The root's layout_* attributes are read by the host's parent view, against the host's
+        resources. They must be literals; an @dimen here stops the whole widget from inflating.
+     2. The host's parent is a FrameLayout, which ignores its own gravity: the root's
+        layout_gravity is what centres the target vertically.
+     3. A host ignores app fonts (@font), so only system font families work.
+     The root sets no android:theme, so that it does not override how the host colours text. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mg_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center_vertical"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/mg_target_height"
+    android:orientation="vertical">
+
+    <!-- Line 1: date, temperature and weather. The condition comes last, so it is what gets
+         shortened if the line is too narrow. -->
+    <LinearLayout
+        android:id="@+id/mg_primary_line"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/mg_weekday"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:lineHeight="@dimen/mg_title_line_height"
+            android:singleLine="true"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/mg_title_text_size" />
+
+        <TextView
+            android:id="@+id/mg_day"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/mg_title_line_height"
+            android:layout_marginStart="@dimen/mg_gap_small"
+            android:background="@drawable/mg_capsule_filled"
+            android:backgroundTint="?android:attr/textColorPrimary"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:paddingStart="@dimen/mg_capsule_padding_horizontal"
+            android:paddingEnd="@dimen/mg_capsule_padding_horizontal"
+            android:singleLine="true"
+            android:textColor="?android:attr/textColorPrimaryInverse"
+            android:textSize="@dimen/mg_title_text_size" />
+
+        <TextView
+            android:id="@+id/mg_month"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/mg_title_line_height"
+            android:layout_marginStart="@dimen/mg_gap_small"
+            android:background="@drawable/mg_capsule_outlined"
+            android:backgroundTint="?android:attr/textColorPrimary"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:paddingStart="@dimen/mg_capsule_padding_horizontal"
+            android:paddingEnd="@dimen/mg_capsule_padding_horizontal"
+            android:singleLine="true"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/mg_title_text_size" />
+
+        <LinearLayout
+            android:id="@+id/mg_temperature_group"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/mg_gap_large"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="@dimen/mg_thermometer_width"
+                android:layout_height="@dimen/mg_icon_size"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/mg_thermometer"
+                android:tint="?android:attr/textColorPrimary"
+                tools:ignore="UseAppTint" />
+
+            <TextView
+                android:id="@+id/mg_temperature"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/mg_gap_tiny"
+                    android:includeFontPadding="false"
+                android:lineHeight="@dimen/mg_title_line_height"
+                android:singleLine="true"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="@dimen/mg_title_text_size" />
+
+            <TextView
+                android:id="@+id/mg_unit"
+                android:layout_width="@dimen/mg_unit_size"
+                android:layout_height="@dimen/mg_unit_size"
+                android:layout_marginStart="@dimen/mg_gap_tiny"
+                android:background="@drawable/mg_circle_outlined"
+                android:backgroundTint="?android:attr/textColorPrimary"
+                    android:gravity="center"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="@dimen/mg_unit_text_size" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/mg_weather_icon"
+            android:layout_width="@dimen/mg_icon_size"
+            android:layout_height="@dimen/mg_icon_size"
+            android:layout_marginStart="@dimen/mg_gap_medium"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:tint="?android:attr/textColorPrimary"
+            tools:ignore="UseAppTint" />
+
+        <TextView
+            android:id="@+id/mg_condition"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/mg_title_line_height"
+            android:layout_marginStart="@dimen/mg_gap_small"
+            android:background="@drawable/mg_capsule_filled"
+            android:backgroundTint="?android:attr/textColorPrimary"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:paddingStart="@dimen/mg_capsule_padding_horizontal"
+            android:paddingEnd="@dimen/mg_capsule_padding_horizontal"
+            android:singleLine="true"
+            android:textColor="?android:attr/textColorPrimaryInverse"
+            android:textSize="@dimen/mg_title_text_size" />
+    </LinearLayout>
+
+    <!-- Line 2: the event, and its status inside an L-shaped bracket -->
+    <LinearLayout
+        android:id="@+id/mg_secondary_line"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/mg_line_space"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="@dimen/mg_event_bar_width"
+            android:layout_height="@dimen/mg_event_bar_height"
+            android:importantForAccessibility="no"
+            android:src="@drawable/mg_event_bar"
+            android:tint="?android:attr/textColorPrimary"
+            tools:ignore="UseAppTint" />
+
+        <TextView
+            android:id="@+id/mg_secondary_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/mg_gap_medium"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.01"
+            android:lineHeight="@dimen/mg_subtitle_line_height"
+            android:singleLine="true"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/mg_subtitle_text_size" />
+
+        <TextView
+            android:id="@+id/mg_secondary_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/mg_gap_medium"
+            android:background="@drawable/mg_bracket"
+            android:backgroundTint="?android:attr/textColorPrimary"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.01"
+            android:lineHeight="@dimen/mg_subtitle_line_height"
+            android:paddingStart="@dimen/mg_bracket_padding_start"
+            android:paddingEnd="@dimen/mg_gap_tiny"
+            android:paddingBottom="@dimen/mg_bracket_padding_bottom"
+            android:singleLine="true"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/mg_subtitle_text_size" />
+    </LinearLayout>
+</LinearLayout>

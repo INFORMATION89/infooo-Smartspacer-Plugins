@@ -1,94 +1,69 @@
-# infooo Smartspacer Plugins
+# Smartspacer plugins
 
-A collection of independently installable Android plugins for [Smartspacer](https://github.com/KieronQuinn/Smartspacer), maintained in one Gradle repository.
+Independent Android plugins for [Smartspacer](https://github.com/KieronQuinn/Smartspacer): Uber rides, Uber Eats orders and Transit GO trips, kept in one Gradle repository.
 
-This repository keeps the original Uber ride-tracking plugin and adds separate plugins for Uber Eats orders and Transit GO trips. It is an independent community project, not an official Smartspacer release and not affiliated with the source apps.
+**Status:** Three separate Android apps in one repository. Uber Eats (`0.1.1`) and Transit GO (`1.3.1`) are alpha-stage imports: CI runs their unit tests, lint and release build, but live notifications, private layouts and the settings screens still need checks on a physical device. Uber rides (`1.1.0`) is the existing upstream-derived plugin.
 
-## Plugins
+## What it does
 
-| Plugin | Gradle module | Package / application ID | Version | Status |
-|---|---|---|---|---|
-| Uber (rides) | `:uber` | `com.kieronquinn.app.smartspacer.plugin.uber` | 1.1.0 | Existing plugin based on the upstream Smartspacer plugin |
-| [Uber Eats (food orders)](plugins/ubereats/README.md) | `:ubereats` | `dev.marco.smartspacer.ubereats` | 0.1.1 (alpha) | Migrated from the standalone repository; real-order validation still required |
-| [Transit GO](plugins/transitgo/README.md) | `:transitgo` | `dev.marco.smartspacer.transitgo` | 1.3.1 | Migrated from the standalone repository; device validation still required |
+- `:uber` tracks an Uber ride and driver on the card.
+- `:ubereats` tracks a food order from Uber Eats, or from the food-order section of the Uber app. The card shows status, restaurant or courier details, ETA or progress, and the courier photo when available. Tap it to open the order.
+- `:transitgo` shows a Transit GO trip: the current instruction, route chip or step icon, next step, and arrival time or time left. Tap it to open the trip in Transit.
 
-**Uber and Uber Eats are different plugins.** `:uber` tracks rides and drivers. `:ubereats` tracks food orders from Uber Eats or the food-order section of the Uber app. They must remain separate Android applications.
+Uber and Uber Eats are different apps: `:uber` handles rides and `:ubereats` handles food orders. All three apps run on Android 10 (API 29) and later.
 
-## Repository layout
+Transit GO reads Transit's private notification layout, so a Transit update can break the card until the observed view IDs are updated.
 
-```text
-.
-├── uber/                       # Existing upstream-derived Uber ride plugin
-├── plugins/
-│   ├── ubereats/app/            # Uber Eats Android application module
-│   └── transitgo/app/           # Transit GO Android application module
-├── shared/                      # Existing shared code used by :uber
-├── systemstubs/                 # Existing hidden Android API stubs
-├── .github/workflows/           # Central build and per-plugin release workflows
-├── AGENTS.md                    # Codex / AI contributor entry point
-├── rules.md                     # Repository-wide engineering rules
-├── plan.md                      # Audit findings and roadmap
-└── continue.md                  # Current development handoff
+This is an independent community project, not affiliated with Uber, Transit or Smartspacer.
+
+| Plugin | Gradle module | Application ID | Version |
+|---|---|---|---|
+| Uber (rides) | `:uber` | `com.kieronquinn.app.smartspacer.plugin.uber` | 1.1.0 |
+| Uber Eats | `:ubereats` | `dev.marco.smartspacer.ubereats` | 0.1.1 (alpha) |
+| Transit GO | `:transitgo` | `dev.marco.smartspacer.transitgo` | 1.3.1 |
+
+Each plugin runs locally. It reads only its source app's notifications, keeps state in memory, and declares no Internet permission. Source notifications are never dismissed or changed.
+
+## Try it
+
+Install the APK from the matching GitHub release, or build one. Releases use separate tags: `uber-v<version>`, `ubereats-v<version>` and `transitgo-v<version>`.
+
+```sh
+git clone https://github.com/INFORMATION89/infooo-Smartspacer-Plugins.git
+cd infooo-Smartspacer-Plugins
+./gradlew :ubereats:assembleRelease
 ```
 
-Each plugin has its own module documentation, rules, and handoff under `plugins/<plugin>/`. The three Android applications retain independent application IDs, notification listeners, settings, resources, versions, and release assets.
+Install only APKs from this repository's releases. Do not turn off Play Protect to install a plugin. A CI-signed APK may fail to update an app signed with the release key.
 
-## Build
+## Documentation
 
-Requirements: JDK 21 and Android SDK platform 37. Run commands from the repository root.
+| If you want to… | Read |
+| --- | --- |
+| Understand the plan | [plan.md](plan.md) |
+| Read the engineering rules | [rules.md](rules.md) |
+| Pick up development | [continue.md](continue.md) |
+| Work on one plugin | [plugins/ubereats](plugins/ubereats/AGENTS.md), [plugins/transitgo](plugins/transitgo/AGENTS.md) |
+| See how the monorepo was made | [docs/MIGRATION.md](docs/MIGRATION.md) |
+
+## Development
+
+Install JDK 21 and Android SDK platform 37, then run commands from the repository root.
 
 ```bash
-# Existing Uber ride plugin
 ./gradlew :uber:assembleDebug
-
-# Uber Eats
 ./gradlew :ubereats:testDebugUnitTest :ubereats:lintRelease :ubereats:assembleRelease
-
-# Transit GO
 ./gradlew :transitgo:testDebugUnitTest :transitgo:lintRelease :transitgo:assembleRelease
-
-# All maintained applications
-./gradlew :uber:assembleDebug :ubereats:assembleRelease :transitgo:assembleRelease
 ```
 
-On Windows PowerShell, use the Gradle wrapper batch file:
+On Windows PowerShell, use `gradlew.bat` with the same tasks.
 
-```powershell
-.\gradlew.bat :uber:assembleDebug
-.\gradlew.bat :ubereats:testDebugUnitTest :ubereats:lintRelease :ubereats:assembleRelease
-.\gradlew.bat :transitgo:testDebugUnitTest :transitgo:lintRelease :transitgo:assembleRelease
-```
+APKs land in `apks/` for Uber rides, `plugins/ubereats/app/build/outputs/apk/` for Uber Eats and `plugins/transitgo/app/build/outputs/apk/` for Transit GO.
 
-APK output locations:
+GitHub Actions runs each module's unit-test task, release lint for all three apps and an independent APK build. Only `:ubereats` and `:transitgo` have unit tests today; the `:uber` test task runs with no imported tests. CI uploads `uber-rides-plugin`, `uber-eats-plugin` and `transit-go-plugin` artifacts. These are CI test builds that may use a debug key; official releases come from the tag workflows.
 
-- Uber Eats: `plugins/ubereats/app/build/outputs/apk/`
-- Transit GO: `plugins/transitgo/app/build/outputs/apk/`
-- Uber rides: `apks/` (as configured by the existing module)
+Read [AGENTS.md](AGENTS.md) before changing code.
 
-GitHub Actions runs each module's unit-test task, release lint for all three apps, and independent APK builds on pull requests and relevant pushes. Only `:ubereats` and `:transitgo` currently have unit-test source sets; `:uber`'s test task is invoked but has no imported tests. CI uploads separate `uber-rides-plugin`, `uber-eats-plugin`, and `transit-go-plugin` artifacts. These are test builds, not official releases, and may use a debug signing key.
+## License
 
-## Installation and releases
-
-Each plugin has an independent tag namespace and APK:
-
-- Uber rides: `uber-v<version>`
-- Uber Eats: `ubereats-v<version>`
-- Transit GO: `transitgo-v<version>`
-
-The matching release workflow builds and attaches only that plugin's APK. No release is published merely by merging code. Existing release history in the former standalone repositories remains available; this migration does not delete or archive those repositories.
-
-Install only APKs from the relevant GitHub release. Do not disable Play Protect to install a plugin. A CI-signed APK may not install over a release signed with the permanent release key.
-
-## Privacy and integration boundaries
-
-- Each plugin reads only the source-app notifications it needs.
-- Preserve the absence of Internet permission unless a separately reviewed product requirement justifies a change.
-- Never log raw order or trip text, notification keys, courier/driver details, location data, or images.
-- Never dismiss, modify, or cancel source-app notifications.
-- Notification layouts, extras, package names, and channel identifiers owned by third-party apps are integration assumptions, not stable APIs.
-
-See [rules.md](rules.md), [plan.md](plan.md), and [continue.md](continue.md) before contributing. The source revisions and move details are recorded in [docs/MIGRATION.md](docs/MIGRATION.md).
-
-## Licenses and attribution
-
-The repository is licensed under GPL-3.0 unless a component's own license says otherwise. The existing `:uber`, `:shared`, and `:systemstubs` modules retain their upstream attribution. See [LICENSE](LICENSE) and module-level notices.
+GPL-3.0. See [LICENSE](LICENSE). The `:uber`, `:shared` and `:systemstubs` modules keep their upstream attribution.

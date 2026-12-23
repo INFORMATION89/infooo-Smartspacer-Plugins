@@ -82,8 +82,6 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
             Notification.CATEGORY_PROGRESS
         )
 
-        //Below this, an Uber notification probably isn't the active trip (eg. a background service)
-        private const val MIN_SCORE = 2
         //Fallback size for drawables with no intrinsic size (eg. some vectors)
         private const val FALLBACK_ICON_SIZE = 192
     }
@@ -99,6 +97,14 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
         isListenerEnabled: Boolean,
         notifications: List<StatusBarNotification>
     ) {
+        if(BuildConfig.DEBUG) notifications.forEach {
+            try {
+                it.logForDebugging()
+            }catch (e: Exception) {
+                //Never log the notification key or the throwable: both can carry Uber content
+                Log.d(TAG, "Unable to log notification (${e.javaClass.simpleName})")
+            }
+        }
         //Only one trip can be active at a time, so show the single best match
         val data = notifications.filter { it.packageName == PACKAGE_NAME }.mapNotNull {
             try {
@@ -108,7 +114,7 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
                 null
             }
         }.filter {
-            it.score >= MIN_SCORE
+            UberTripLogic.isTrip(it.score)
         }.sortedWith(
             compareByDescending<NotificationData> { it.score }
                 .thenByDescending { it.notification.postTime }
@@ -154,15 +160,15 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
             }
         val isOngoing = n.flags and Notification.FLAG_ONGOING_EVENT != 0
         val isPromoted = n.flags and FLAG_PROMOTED_ONGOING != 0
-        val score = listOf(
-            (custom?.isRichLayout == true) to 3,
-            isProgressStyle to 3,
-            isPromoted to 2,
-            (progress != null) to 2,
-            isOngoing to 1,
-            (n.category?.let { it in TRIP_CATEGORIES } == true) to 1,
-            (driver != null || car != null) to 1
-        ).sumOf { (matches, points) -> if(matches) points else 0 }
+        val score = UberTripLogic.score(
+            isRichLayout = custom?.isRichLayout == true,
+            isProgressStyle = isProgressStyle,
+            isPromoted = isPromoted,
+            hasProgress = progress != null,
+            isOngoing = isOngoing,
+            hasTripCategory = n.category?.let { it in TRIP_CATEGORIES } == true,
+            hasImage = driver != null || car != null
+        )
         return NotificationData(
             this,
             n.smallIcon ?: Icon.createWithResource(provideContext(), R.drawable.ic_uber),
@@ -180,10 +186,10 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
 
     private fun Bundle.getProgress(): Float? {
         if(getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false)) return null
-        val max = getInt(Notification.EXTRA_PROGRESS_MAX, 0)
-        if(max <= 0) return null
-        val progress = getInt(Notification.EXTRA_PROGRESS, 0)
-        return (progress / max.toFloat()).coerceIn(0f, 1f)
+        return UberTripLogic.progressFraction(
+            getInt(Notification.EXTRA_PROGRESS, 0),
+            getInt(Notification.EXTRA_PROGRESS_MAX, 0)
+        )
     }
 
     /**
@@ -241,7 +247,7 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
         return try {
             apply(provideContext(), null)
         }catch (e: Exception) {
-            Log.d(TAG, "Unable to load Uber RemoteViews (${e.javaClass.simpleName})")
+            Log.d(TAG, "Error loading RemoteViews (${e.javaClass.simpleName})")
             null
         }
     }
@@ -258,7 +264,7 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
         return try {
             loadDrawable(provideContext())?.toBitmapSafely()
         }catch (e: Exception) {
-            Log.d(TAG, "Unable to load Uber notification icon (${e.javaClass.simpleName})")
+            Log.d(TAG, "Unable to load icon (${e.javaClass.simpleName})")
             null
         }
     }
@@ -313,6 +319,38 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
         return provideContext().resources.getDimensionPixelSize(
             R.dimen.progress_bar_expanded_screen_edges_distance_before_s
         )
+    }
+
+    /**
+     *  Debug builds only: dumps each Uber notification to Logcat so the parsing can be tuned
+     *  against a real trip. View with `adb logcat -s UberPlugin`.
+     */
+    @Suppress("DEPRECATION")
+    private fun StatusBarNotification.logForDebugging() {
+        val n = notification
+        val uberContext = createUberContext()
+        fun layoutName(views: RemoteViews?): String? = views?.layoutId?.let { id ->
+            try {
+                uberContext?.resources?.getResourceName(id)
+            }catch (e: Exception) {
+                id.toString()
+            }
+        }
+        //Key names and value types only: never the extra values, the notification key or its id
+        val extraTypes = n.extras?.let { bundle ->
+            bundle.keySet().sorted().joinToString { key ->
+                val type = try {
+                    bundle.get(key)?.javaClass?.simpleName ?: "null"
+                }catch (e: Exception) {
+                    "unreadable"
+                }
+                "$key:$type"
+            }
+        }
+        Log.d(TAG, "notification: source=$packageName flags=0x${n.flags.toString(16)} " +
+                "category=${n.category ?: "none"} channel=${n.channelId ?: "none"} " +
+                "content=${layoutName(n.contentView)} big=${layoutName(n.bigContentView)} " +
+                "headsUp=${layoutName(n.headsUpContentView)} extraTypes=[$extraTypes]")
     }
 
 }

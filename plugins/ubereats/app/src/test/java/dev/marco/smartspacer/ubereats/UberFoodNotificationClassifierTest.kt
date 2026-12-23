@@ -74,6 +74,51 @@ class UberFoodNotificationClassifierTest {
     }
 }
 
+class UberEatsPersistentOrderLayoutTest {
+
+    private val orderTemplate = "android.app.Notification\$DecoratedCustomViewStyle"
+    private val layoutName: (Int) -> String? = { id ->
+        when (id) {
+            1 -> "ub__persistent_push_layout"
+            2 -> "example_promotion_layout"
+            else -> null
+        }
+    }
+
+    @Test
+    fun acceptsThePersistentOrderLayoutInBothNotificationViews() {
+        assertTrue(UberEatsPersistentOrderLayout.matches("com.ubercab.eats", orderTemplate, 1, 1, layoutName))
+    }
+
+    @Test
+    fun rejectsOtherPackagesEvenWhenTheLayoutMatches() {
+        assertFalse(UberEatsPersistentOrderLayout.matches("com.ubercab", orderTemplate, 1, 1, layoutName))
+        assertFalse(UberEatsPersistentOrderLayout.matches("example.app", orderTemplate, 1, 1, layoutName))
+    }
+
+    @Test
+    fun rejectsPromotionalLayoutsAndBigTextAlerts() {
+        assertFalse(UberEatsPersistentOrderLayout.matches("com.ubercab.eats", orderTemplate, 2, 2, layoutName))
+        assertFalse(UberEatsPersistentOrderLayout.matches("com.ubercab.eats", "android.app.Notification\$BigTextStyle", 1, 1, layoutName))
+    }
+
+    @Test
+    fun rejectsMissingMismatchedOrUnresolvableLayouts() {
+        assertFalse(UberEatsPersistentOrderLayout.matches("com.ubercab.eats", orderTemplate, 1, null, layoutName))
+        assertFalse(UberEatsPersistentOrderLayout.matches("com.ubercab.eats", orderTemplate, 1, 2, layoutName))
+        assertFalse(UberEatsPersistentOrderLayout.matches("com.ubercab.eats", orderTemplate, 3, 3, layoutName))
+    }
+
+    @Test
+    fun customOrderExpiresThreeMinutesAfterItsMostRecentPost() {
+        val firstPost = 1_000L
+        val refreshedPost = firstPost + 60_000L
+
+        assertEquals(181_000L, UberEatsPersistentOrderLayout.expiresAt(firstPost))
+        assertEquals(241_000L, UberEatsPersistentOrderLayout.expiresAt(refreshedPost))
+    }
+}
+
 class OrderNotificationScoringTest {
 
     @Test

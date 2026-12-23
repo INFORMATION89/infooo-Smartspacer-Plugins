@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every size of the target. "Smartspacer:" cites the upstream source (commit c47e2190), paths
+     relative to app/src/main/res, so the target matches Smartspacer's own widget targets. -->
+<resources>
+    <!-- Smartspacer: values/dimens.xml:47 smartspace_view_min_height -->
+    <dimen name="mg_target_height">56dp</dimen>
+    <!-- Smartspacer: values/dimens.xml:42 smartspace_view_title_size; values/styles.xml:212 -->
+    <dimen name="mg_title_text_size">18sp</dimen>
+    <dimen name="mg_title_line_height">24sp</dimen>
+    <!-- Smartspacer: values/dimens.xml:43 smartspace_view_subtitle_size; values/styles.xml:224 with
+         values/dimens.xml:48 -->
+    <dimen name="mg_subtitle_text_size">14sp</dimen>
+    <dimen name="mg_subtitle_line_height">18sp</dimen>
+    <!-- Smartspacer: values/dimens.xml:52 smartspace_view_space -->
+    <dimen name="mg_line_space">9dp</dimen>
+    <!-- Smartspacer: values/dimens.xml:48 smartspace_view_icon_size -->
+    <dimen name="mg_icon_size">18sp</dimen>
+
+    <!-- Our own: gaps -->
+    <dimen name="mg_gap_tiny">2dp</dimen>
+    <!-- Smartspacer: values/dimens.xml:49 smartspace_view_icon_margin -->
+    <dimen name="mg_gap_small">4dp</dimen>
+    <!-- Smartspacer: values/dimens.xml:50 smartspace_view_action_margin -->
+    <dimen name="mg_gap_medium">8dp</dimen>
+    <dimen name="mg_gap_large">12dp</dimen>
+
+    <!-- Our own: capsules, glyphs and the unit circle -->
+    <dimen name="mg_capsule_padding_horizontal">6dp</dimen>
+    <dimen name="mg_capsule_radius">50dp</dimen>
+    <dimen name="mg_stroke">1.5dp</dimen>
+    <dimen name="mg_thermometer_width">12sp</dimen>
+    <dimen name="mg_unit_size">18sp</dimen>
+    <dimen name="mg_unit_text_size">11sp</dimen>
+
+    <!-- Our own: the event bar and the status bracket -->
+    <dimen name="mg_event_bar_width">3dp</dimen>
+    <dimen name="mg_event_bar_height">14dp</dimen>
+    <dimen name="mg_bracket_radius">7dp</dimen>
+    <dimen name="mg_bracket_padding_start">7dp</dimen>
+    <dimen name="mg_bracket_padding_bottom">2dp</dimen>
+    <!-- Pushes the bracket shape's top and right edges out of view, leaving the left and bottom -->
+    <dimen name="mg_bracket_overhang">-12dp</dimen>
+</resources>

@@ -38,13 +38,6 @@ object ChipRenderer {
         val previous: String?
     )
 
-    // A clock time inside a label in any language: "6:12", "18:05", "6:12 AM", "6:12 p.m.". The
-    // space before AM/PM can be a regular, non-breaking or narrow no-break space (Android 14+).
-    private val TIME = Regex("""\d{1,2}:\d{2}([\s  ]*[aApP]\.?[\s  ]?[mM]\.?)?""")
-
-    /** Transit's view ids by name; looking them up by name is slow, so it's done once each */
-    private val ids = HashMap<String, Int>()
-
     fun render(context: Context, rv: RemoteViews?): Rendered? {
         if (rv == null) return null
         return try {
@@ -73,7 +66,7 @@ object ChipRenderer {
                 routeName = routeName,
                 stepIcon = stepView?.let { runCatching { drawSquare(it) }.getOrNull() },
                 // Bottom-left label ("Arrive at 6:12 AM"): keep just the time
-                arrival = root.visibleText(TransitNotificationContract.ARRIVAL_TEXT)?.let { TIME.find(it)?.value?.trim() },
+                arrival = root.visibleText(TransitNotificationContract.ARRIVAL_TEXT)?.let(TransitGoLogic::arrivalTime),
                 timeLeft = root.visibleText(TransitNotificationContract.TIME_LEFT_TEXT),
                 previous = root.visibleText(TransitNotificationContract.PREVIOUS_INSTRUCTION)
             )
@@ -89,13 +82,10 @@ object ChipRenderer {
         ?.takeIf { it.isVisible }?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
 
     // Transit's views only exist as names in its own package, so they can't be referenced by R.id
+    // Looked up every time: the numbers change when Transit updates while our process lives
     @SuppressLint("DiscouragedApi")
     private fun View.findByName(name: String): View? {
-        val id = synchronized(ids) {
-            ids[name] ?: resources.getIdentifier(
-                name, "id", TransitNotificationContract.PACKAGE_NAME
-            ).takeIf { it != 0 }?.also { ids[name] = it } ?: 0
-        }
+        val id = resources.getIdentifier(name, "id", TransitNotificationContract.PACKAGE_NAME)
         return if (id == 0) null else findViewById(id)
     }
 

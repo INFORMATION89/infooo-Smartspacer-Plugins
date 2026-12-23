@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debug_sample_section">Estado de ejemplo (depuración)</string>
+    <string name="debug_sample_upcoming">Próximo evento</string>
+    <string name="debug_sample_ongoing">Evento en curso</string>
+    <string name="debug_sample_later">Más tarde hoy</string>
+    <string name="debug_sample_all_clear">No quedan eventos</string>
+    <string name="debug_sample_no_calendar">Calendario no disponible</string>
+</resources>

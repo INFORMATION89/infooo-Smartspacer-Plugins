@@ -14,7 +14,7 @@ The plugin has a sound basic shape: it is a native Kotlin Android app, uses Jetp
 
 The UI is not entirely hand-drawn. It uses Material 3 components, dynamic system colors on Android 12+, and Google Sans Text. The bespoke parts are concentrated in the animated preview, blur/header treatment, custom row/icon treatments, and the pull-to-open Source code interaction. Those are Compose implementations, not evidence that the whole screen should be replaced.
 
-The main maintenance risks are the oversized settings file and Android notification event handling. Debug logging of notification contents was identified in the standalone audit and sanitized during migration. Pure-Kotlin tests now cover bounded remembered keys, food-channel/text classification, English/Spanish terms, ride rejection, and current score weights. Build plugin suite [#10](https://github.com/INFORMATION89/infooo-Smartspacer-Plugins/actions/runs/45717957032) passed this module's unit tests, lint, release build, and artifact upload. Build suite #12 attempt 2 is validating the newest classifier/scoring tests plus the full pipeline.
+The main maintenance risks are the oversized settings file and Android notification event handling. Debug logging of notification contents was identified in the standalone audit and sanitized during migration. Pure-Kotlin tests now cover bounded remembered keys, food-channel/text classification, English/Spanish terms, ride rejection, and current score weights. Build plugin suite [#10](https://github.com/INFORMATION89/infooo-Smartspacer-Plugins/actions/runs/45717957032) passed this module's unit tests, lint, release build, and artifact upload. Later suites passed the full pipeline; the root plan records the latest CI evidence.
 
 ## Findings
 
@@ -57,11 +57,9 @@ The standalone audit found no `src/test` or `src/androidTest` source set. The mo
 
 **Remaining work:** add Android notification adapter/state tests for package/channel filtering, ETA-only updates, candidate selection, state comparison, removal/reconnection, and stale-candidate cleanup. Never use real order notifications or personal data as fixtures.
 
-### P2 — Installation instructions recommend disabling Play Protect
+### P2 — Installation instructions recommend disabling Play Protect <sub>Resolved</sub>
 
-The README explains how to install the APK with ADB, but also tells users to turn off Play Protect scanning temporarily.
-
-**Repair:** remove the recommendation to disable device protection. Keep the ADB installation route and explain that users should only install an APK obtained from this repository's trusted release page. Do not advise users to weaken device security to install the plugin.
+The root README installs from GitHub releases and tells users not to turn off Play Protect. It also warns that a CI-signed APK may not update an app signed with the release key.
 
 ### P3 — Hardcoded values need classification, not indiscriminate removal
 
@@ -77,7 +75,7 @@ Some values are legitimate integration constants: Uber package names, Android no
 4. **Refactor the settings UI.** Split the 1,121-line file into focused files and introduce a small token/theme layer. Preserve current behavior and appearance unless a specific issue is demonstrated.
 5. **Harden notification parsing.** Centralize external-app assumptions, add graceful fallbacks, and verify Uber app food orders are not confused with rides or promotions.
 6. **Improve CI.** Run unit tests and lint on pull requests and pushes, in addition to building the release variant.
-7. **Fix README installation guidance.** Remove instructions to turn off Play Protect and keep the safe ADB path.
+7. **Fix README installation guidance.** Done: the root README no longer advises turning off Play Protect.
 8. **Review the result.** Compare screenshots and behavior, inspect the final diff, and report anything that cannot be validated without a real Uber Eats/Uber order.
 
 ## Acceptance criteria

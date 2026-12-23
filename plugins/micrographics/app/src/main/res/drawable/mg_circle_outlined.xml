@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Outlined circle around the temperature unit. The transparent fill keeps it hollow when tinted. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@android:color/transparent" />
+    <stroke
+        android:width="@dimen/mg_stroke"
+        android:color="#FFFFFFFF" />
+</shape>
