@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="simulation_title">Simulated trip</string>
+    <string name="simulation_subtitle">Arriving in 5 min</string>
+</resources>
