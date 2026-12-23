@@ -40,7 +40,11 @@ The root workflow runs:
 
 Final pre-merge validation is recorded in [Build plugin suite #21](https://github.com/INFORMATION89/infooo-Smartspacer-Plugins/actions/runs/45719944978), which passed the expanded test tasks, lint, all three builds, and all three artifact uploads. A CI pass does not replace the device checks listed above. Documentation-only changes are excluded from the full Android workflow; source, build configuration, shared settings, and workflow changes continue to trigger it.
 
-## Remaining device checks
+## Device checks
+
+Instrumented tests passed on a Pixel 7 running Android API 37 on 2026-12-23: `:transitgo` 3, `:ubereats` 3, `:micrographics` 6, `:uber` 1. They cover notification lifecycles, Target configuration reuse and Micrographics rendering. The Uber Eats (light and dark), Transit GO and Micrographics settings screens were also opened and captured with `adb screencap`; no layout breakage was visible and dynamic colors followed the system theme.
+
+Still manual:
 
 - Uber Eats: live food orders from both Uber apps, ETA-only updates, ride/promotion rejection, removal/reconnection, courier photo behavior, and settings persistence.
 - Transit GO: active trip updates, route-chip/step-icon variants, trip completion, listener disconnection, and settings appearance/interactions.

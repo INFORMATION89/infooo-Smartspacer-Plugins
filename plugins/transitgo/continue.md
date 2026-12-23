@@ -102,6 +102,7 @@ The extraction checklist is complete: Activity lifecycle, Compose screen coordin
 
 ### Phase 8 — Validate with Transit GO on a device
 
+- `TripLifecycleTest` passed 3 instrumented tests on a Pixel 7 (API 37) on 2026-12-23. They cover live-trip filtering, removal matching, reconnection and unknown-layout fallback. The settings screen also rendered correctly. Live GO trips and appearance variants are still manual.
 - Test active GO trips that include waiting, riding, walking, route-chip, and bike-station states where available.
 - Verify the tap action opens the correct trip.
 - Verify the card updates on each step and disappears when GO ends or notification access is revoked.

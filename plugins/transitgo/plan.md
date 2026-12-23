@@ -72,6 +72,8 @@ The audited tree contains no `src/test` or `src/androidTest` source set. The Bui
 
 **Repair:** add unit tests for notification filtering, foreground-service/live-trip detection, state comparison, bike-count formatting, and optional RemoteViews parsing. Add test and lint tasks to the Build workflow while retaining the release APK build.
 
+`TripLifecycleTest` passed 3 instrumented tests on a Pixel 7 (API 37) on 2026-12-23, covering live-trip filtering, removal matching, reconnection and unknown-layout fallback.
+
 ### P2 — Installation instructions recommend disabling Play Protect <sub>Resolved</sub>
 
 The root README installs from GitHub releases and tells users not to turn off Play Protect. It also warns that a CI-signed APK may not update an app signed with the release key.

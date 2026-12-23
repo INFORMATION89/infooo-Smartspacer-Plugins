@@ -57,6 +57,8 @@ The standalone audit found no `src/test` or `src/androidTest` source set. The mo
 
 **Remaining work:** add Android notification adapter/state tests for package/channel filtering, ETA-only updates, candidate selection, state comparison, removal/reconnection, and stale-candidate cleanup. Never use real order notifications or personal data as fixtures.
 
+`OrderLifecycleTest` now covers ETA-only updates, candidate fallback and removal/reconnection, and passed 3 instrumented tests on a Pixel 7 (API 37) on 2026-12-23.
+
 ### P2 — Installation instructions recommend disabling Play Protect <sub>Resolved</sub>
 
 The root README installs from GitHub releases and tells users not to turn off Play Protect. It also warns that a CI-signed APK may not update an app signed with the release key.
