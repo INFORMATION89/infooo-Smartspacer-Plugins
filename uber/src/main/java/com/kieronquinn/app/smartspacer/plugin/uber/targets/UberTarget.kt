@@ -9,6 +9,7 @@ import com.kieronquinn.app.smartspacer.plugin.shared.ui.activities.BaseConfigura
 import com.kieronquinn.app.smartspacer.plugin.uber.R
 import com.kieronquinn.app.smartspacer.plugin.uber.UberPlugin.Companion.isAppInstalled
 import com.kieronquinn.app.smartspacer.plugin.uber.model.TargetData
+import com.kieronquinn.app.smartspacer.plugin.uber.notifications.UberTripLogic
 import com.kieronquinn.app.smartspacer.plugin.uber.notifications.UberNotificationProvider
 import com.kieronquinn.app.smartspacer.plugin.uber.repositories.NotificationRepository
 import com.kieronquinn.app.smartspacer.plugin.uber.ui.activities.ConfigurationActivity.NavGraphMapping
@@ -76,9 +77,9 @@ class UberTarget: SmartspacerTargetProvider() {
     ): SmartspaceTarget {
         val renderedImage = image
         return if(config.showExpandedInfo && renderedImage != null) {
-            toTargetWithImage(smartspacerId, renderedImage)
+            toTargetWithImage(smartspacerId, renderedImage, config)
         } else{
-            toTargetBasic(smartspacerId)
+            toTargetBasic(smartspacerId, config)
         }.apply {
             if(config.hideNotification) {
                 sourceNotificationKey = notification.key
@@ -88,7 +89,8 @@ class UberTarget: SmartspacerTargetProvider() {
 
     private fun TargetData.toTargetWithImage(
         smartspacerId: String,
-        image: Bitmap
+        image: Bitmap,
+        config: UberTargetData
     ): SmartspaceTarget {
         return TargetTemplate.Image(
             provideContext(),
@@ -96,20 +98,20 @@ class UberTarget: SmartspacerTargetProvider() {
             ComponentName(provideContext(), UberTarget::class.java),
             SmartspaceTarget.FEATURE_COMMUTE_TIME,
             Text(title),
-            Text(subtitle),
+            Text(cardSubtitle(config)),
             Icon(icon),
             Icon(AndroidIcon.createWithBitmap(image)),
             TapAction(pendingIntent = notification.notification.contentIntent)
         ).create()
     }
 
-    private fun TargetData.toTargetBasic(smartspacerId: String): SmartspaceTarget {
+    private fun TargetData.toTargetBasic(smartspacerId: String, config: UberTargetData): SmartspaceTarget {
         return TargetTemplate.Basic(
             "${smartspacerId}_${notification.id}",
             ComponentName(provideContext(), UberTarget::class.java),
             SmartspaceTarget.FEATURE_UNDEFINED,
             Text(title),
-            Text(subtitle),
+            Text(cardSubtitle(config)),
             Icon(icon),
             TapAction(pendingIntent = notification.notification.contentIntent)
         ).create()
@@ -143,9 +145,13 @@ class UberTarget: SmartspacerTargetProvider() {
         return notificationRepository.dismissNotification(id)
     }
 
+    private fun TargetData.cardSubtitle(config: UberTargetData): String =
+        UberTripLogic.subtitleWithPercentage(subtitle, progress, config.showProgressPercentage)
+
     data class UberTargetData(
         val showExpandedInfo: Boolean = true,
-        val hideNotification: Boolean = true
+        val hideNotification: Boolean = true,
+        val showProgressPercentage: Boolean = true
     ) {
 
         companion object {

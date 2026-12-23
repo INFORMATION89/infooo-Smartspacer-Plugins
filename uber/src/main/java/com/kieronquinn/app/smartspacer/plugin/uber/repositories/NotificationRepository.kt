@@ -64,7 +64,7 @@ class NotificationRepositoryImpl(private val context: Context): NotificationRepo
             Log.w("UberPlugin", "Failed to render Uber target image (${e.javaClass.simpleName})")
             null
         }
-        return TargetData(notification, icon, title, subtitle, image)
+        return TargetData(notification, icon, title, subtitle, image, progress)
     }
 
     override fun getTargetData(): List<TargetData> {

@@ -10,5 +10,7 @@ data class TargetData(
     val title: String,
     val subtitle: String,
     /** Rendered trip card, or null if rendering failed (falls back to the basic Target) */
-    val image: Bitmap?
+    val image: Bitmap?,
+    /** Trip progress 0..1, if the notification exposes it */
+    val progress: Float? = null
 )

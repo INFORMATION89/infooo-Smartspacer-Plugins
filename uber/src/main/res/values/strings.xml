@@ -14,6 +14,8 @@
 
     <string name="configuration_show_expanded_info_title">Show Dynamic Information</string>
     <string name="configuration_show_expanded_info_content">Display dynamic information, including progress and vehicle information, alongside the pickup information (not supported on OEM Smartspace)</string>
+    <string name="configuration_show_percentage_title">Show Progress Percentage</string>
+    <string name="configuration_show_percentage_content">Adds the trip progress as a percentage to the card text, so it stays visible on the lock screen and always-on display where the detailed image is hidden</string>
     <string name="configuration_hide_notification_title">Hide Notification</string>
     <string name="configuration_hide_notification_content">Hide the Uber notification on the lock screen, when the Uber Target is the first visible Target (requires Native Smartspace)</string>
     <string name="target_configuration_settings_title">Settings</string>

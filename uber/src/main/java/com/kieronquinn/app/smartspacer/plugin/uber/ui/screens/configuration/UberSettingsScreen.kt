@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Percent
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.*
@@ -48,6 +49,7 @@ import kotlin.math.roundToInt
 import com.kieronquinn.app.smartspacer.plugin.uber.BuildConfig
 import com.kieronquinn.app.smartspacer.plugin.uber.R
 import com.kieronquinn.app.smartspacer.plugin.uber.model.TargetData
+import com.kieronquinn.app.smartspacer.plugin.uber.notifications.UberTripLogic
 import com.kieronquinn.app.smartspacer.plugin.uber.targets.UberTarget.UberTargetData
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -61,7 +63,8 @@ internal fun UberSettingsScreen(
     settings: UberTargetData?,
     preview: TargetData?,
     onDynamicChanged: (Boolean) -> Unit,
-    onHideChanged: (Boolean) -> Unit
+    onHideChanged: (Boolean) -> Unit,
+    onPercentageChanged: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
     val haze = rememberHazeState()
@@ -106,13 +109,20 @@ internal fun UberSettingsScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 24.dp),
             verticalArrangement = Arrangement.spacedBy(UberSettingsTokens.ROW_SPACING)
         ) {
-            item { UberPreview(preview, settings?.showExpandedInfo ?: true) }
+            item { UberPreview(preview, settings) }
             item { SectionHeader(R.string.configuration_section_card) }
             item {
                 UberToggleRow(
                     settings?.showExpandedInfo == true, settings != null,
                     R.string.configuration_show_expanded_info_title, R.string.configuration_show_expanded_info_content,
                     Icons.Rounded.DirectionsCar, MaterialShapes.Cookie9Sided.toShape(), true, onDynamicChanged
+                )
+            }
+            item {
+                UberToggleRow(
+                    settings?.showProgressPercentage == true, settings != null,
+                    R.string.configuration_show_percentage_title, R.string.configuration_show_percentage_content,
+                    Icons.Rounded.Percent, MaterialShapes.Arch.toShape(), false, onPercentageChanged
                 )
             }
             item { SectionHeader(R.string.configuration_section_lock_screen) }
@@ -180,7 +190,11 @@ private fun UberSourceLabel(scale: Float) {
 }
 
 @Composable
-private fun UberPreview(preview: TargetData?, expanded: Boolean) {
+private fun UberPreview(preview: TargetData?, settings: UberTargetData?) {
+    val expanded = settings?.showExpandedInfo ?: true
+    val subtitle = preview?.let { data ->
+        UberTripLogic.subtitleWithPercentage(data.subtitle, data.progress, settings?.showProgressPercentage == true)
+    }
     val colors = MaterialTheme.colorScheme
     Column {
         Surface(
@@ -197,7 +211,7 @@ private fun UberPreview(preview: TargetData?, expanded: Boolean) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp).height(32.dp)) {
                             Icon(Icons.Rounded.DirectionsCar, contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(28.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(preview?.subtitle ?: stringResource(if (show) R.string.configuration_preview_dynamic else R.string.configuration_preview_basic), style = MaterialTheme.typography.titleMedium, color = colors.onPrimaryContainer, maxLines = 1)
+                            Text(subtitle ?: stringResource(if (show) R.string.configuration_preview_dynamic else R.string.configuration_preview_basic), style = MaterialTheme.typography.titleMedium, color = colors.onPrimaryContainer, maxLines = 1)
                         }
                         if (show && preview?.image != null) {
                             Image(preview.image.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))

@@ -1,5 +1,7 @@
 package com.kieronquinn.app.smartspacer.plugin.uber.notifications
 
+import kotlin.math.roundToInt
+
 /** The pure decisions of [UberNotificationProvider], separate so they can be tested on the JVM */
 internal object UberTripLogic {
 
@@ -32,5 +34,23 @@ internal object UberTripLogic {
         if(max <= 0) return null
         return (progress / max.toFloat()).coerceIn(0f, 1f)
     }
+
+    /** "40%" for text-only surfaces such as AOD, or null without usable progress */
+    fun progressPercentage(progress: Float?): String? = progress
+        ?.takeIf { it.isFinite() }
+        ?.coerceIn(0f, 1f)
+        ?.let { "${(it * 100).roundToInt()}%" }
+
+    /**
+     * The card subtitle with the percentage appended when enabled. AOD and other text-only
+     * surfaces hide the rendered image, so the percentage has to be in the text to stay visible.
+     */
+    fun subtitleWithPercentage(subtitle: String, progress: Float?, show: Boolean): String {
+        val percentage = if (show) progressPercentage(progress) else null
+        if (percentage == null) return subtitle
+        return listOf(subtitle, percentage).filter { it.isNotBlank() }.joinToString(SEPARATOR)
+    }
+
+    private const val SEPARATOR = " · "
 
 }

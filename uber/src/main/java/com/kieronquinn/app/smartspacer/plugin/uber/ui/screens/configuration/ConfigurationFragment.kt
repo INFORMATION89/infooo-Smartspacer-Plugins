@@ -39,7 +39,8 @@ class ConfigurationFragment : Fragment(), BackAvailable {
                         settings = (state as? State.Loaded)?.targetData,
                         preview = preview,
                         onDynamicChanged = viewModel::onShowExpandedInfoChanged,
-                        onHideChanged = viewModel::onHideNotificationChanged
+                        onHideChanged = viewModel::onHideNotificationChanged,
+                        onPercentageChanged = viewModel::onShowPercentageChanged
                     )
                 }
             }

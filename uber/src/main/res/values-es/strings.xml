@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Plugin de Uber para Smartspacer</string>
+    <string name="target_label">Uber</string>
+    <string name="target_description">Muestra información de tu viaje de Uber, incluida la hora de recogida y la información del conductor y del coche</string>
+    <string name="target_incompatible">Este Target requiere la aplicación de Uber</string>
+    <string name="configuration_section_card">Tarjeta</string>
+    <string name="configuration_section_lock_screen">Pantalla de bloqueo</string>
+    <string name="configuration_preview_title">Tu viaje está en camino</string>
+    <string name="configuration_preview_dynamic">Progreso del conductor y del viaje</string>
+    <string name="configuration_preview_basic">Información del viaje</string>
+    <string name="configuration_preview_example">Vista previa de ejemplo</string>
+    <string name="configuration_source_version">Código fuente · v%1$s</string>
+
+    <string name="configuration_show_expanded_info_title">Mostrar información dinámica</string>
+    <string name="configuration_show_expanded_info_content">Muestra información dinámica, incluidos el progreso y la información del vehículo, junto a la información de recogida (no compatible con Smartspace de fabricante)</string>
+    <string name="configuration_show_percentage_title">Mostrar porcentaje de progreso</string>
+    <string name="configuration_show_percentage_content">Añade el progreso del viaje como porcentaje al texto de la tarjeta, para que siga visible en la pantalla de bloqueo y en la pantalla siempre activa, donde la imagen detallada está oculta</string>
+    <string name="configuration_hide_notification_title">Ocultar notificación</string>
+    <string name="configuration_hide_notification_content">Oculta la notificación de Uber en la pantalla de bloqueo cuando el Target de Uber es el primero visible (requiere Smartspace nativo)</string>
+    <string name="target_configuration_settings_title">Ajustes</string>
+    <string name="target_configuration_settings_description">Configura si se muestra la información dinámica y se oculta la notificación de Uber en la pantalla de bloqueo</string>
+</resources>

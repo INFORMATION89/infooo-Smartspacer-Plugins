@@ -27,6 +27,7 @@ abstract class ConfigurationViewModel: ViewModel() {
     abstract fun setup(smartspacerId: String)
     abstract fun onShowExpandedInfoChanged(enabled: Boolean)
     abstract fun onHideNotificationChanged(enabled: Boolean)
+    abstract fun onShowPercentageChanged(enabled: Boolean)
 
     sealed class State {
         object Loading: State()
@@ -63,6 +64,12 @@ class ConfigurationViewModelImpl(
     override fun onHideNotificationChanged(enabled: Boolean) {
         updateTarget {
             copy(hideNotification = enabled)
+        }
+    }
+
+    override fun onShowPercentageChanged(enabled: Boolean) {
+        updateTarget {
+            copy(showProgressPercentage = enabled)
         }
     }
 
