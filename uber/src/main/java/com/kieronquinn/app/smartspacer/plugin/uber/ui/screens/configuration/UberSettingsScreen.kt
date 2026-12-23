@@ -51,9 +51,10 @@ import com.kieronquinn.app.smartspacer.plugin.uber.R
 import com.kieronquinn.app.smartspacer.plugin.uber.model.TargetData
 import com.kieronquinn.app.smartspacer.plugin.uber.notifications.UberTripLogic
 import com.kieronquinn.app.smartspacer.plugin.uber.targets.UberTarget.UberTargetData
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
@@ -73,6 +74,19 @@ internal fun UberSettingsScreen(
     val sourceUrl = stringResource(R.string.configuration_source_url)
     val listState = rememberLazyListState()
     val blurDistance = with(LocalDensity.current) { UberSettingsTokens.HEADER_BLUR_DISTANCE.toPx() }
+    val headerBlur = {
+        if (listState.firstVisibleItemIndex > 0) 1f
+        else (listState.firstVisibleItemScrollOffset / blurDistance).coerceIn(0f, 1f)
+    }
+    // The Style block reads listState, so the blur follows the scroll without recomposition
+    val headerHazeStyle = remember(colors) {
+        HazeBlurStyle {
+            backgroundColor(colors.surfaceContainer)
+            colorEffects(listOf(HazeColorEffect.tint(colors.surfaceContainer.copy(alpha = UberSettingsTokens.HEADER_TINT_ALPHA))))
+            noiseFactor(0f)
+            blurRadius(lerp(UberSettingsTokens.HEADER_BLUR_MIN, UberSettingsTokens.HEADER_BLUR_MAX, headerBlur()))
+        }
+    }
     var touchStartedAtEnd by remember { mutableStateOf(false) }
     var touchStartY by remember { mutableFloatStateOf(Float.MAX_VALUE) }
     val openSource = { context.startActivity(Intent(Intent.ACTION_VIEW, sourceUrl.toUri())); Unit }
@@ -90,10 +104,7 @@ internal fun UberSettingsScreen(
                 title = { Text(stringResource(R.string.target_label), fontWeight = FontWeight.SemiBold) },
                 scrollBehavior = scroll,
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent),
-                modifier = Modifier.hazeEffect(haze, HazeStyle(backgroundColor = colors.surfaceContainer, tint = HazeTint(colors.surfaceContainer.copy(alpha = UberSettingsTokens.HEADER_TINT_ALPHA)), noiseFactor = 0f)) {
-                    val blurProgress = if (listState.firstVisibleItemIndex > 0) 1f else (listState.firstVisibleItemScrollOffset / blurDistance).coerceIn(0f, 1f)
-                    blurRadius = lerp(UberSettingsTokens.HEADER_BLUR_MIN, UberSettingsTokens.HEADER_BLUR_MAX, blurProgress)
-                }
+                modifier = Modifier.hazeBlur(input = HazeInput.Backdrop(haze), style = headerHazeStyle)
             )
         }
     ) { padding ->

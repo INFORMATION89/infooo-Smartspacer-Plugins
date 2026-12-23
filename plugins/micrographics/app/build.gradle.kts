@@ -7,6 +7,7 @@ plugins {
 android {
     namespace = "dev.marco.smartspacer.micrographics"
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "dev.marco.smartspacer.micrographics"
@@ -60,7 +61,7 @@ kotlin {
 
 dependencies {
     implementation("com.kieronquinn.smartspacer:sdk-plugin:1.1.2")
-    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.core:core-ktx:1.18.0")
 
     // Settings screen: Compose, Material 3 and the shared presentation come from :settings-ui
     implementation(project(":settings-ui"))
@@ -68,8 +69,8 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 
     // Emulator checks of the official renderer and of how a host inflates the target
-    androidTestImplementation("androidx.test:runner:1.6.2")
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
 }
 
 // Some tests read sources and resources from disk, so such a change must rerun them
