@@ -91,7 +91,8 @@ internal fun UberSettingsScreen(
     var touchStartY by remember { mutableFloatStateOf(Float.MAX_VALUE) }
     val openSource = { context.startActivity(Intent(Intent.ACTION_VIEW, sourceUrl.toUri())); Unit }
     val pull = rememberPullToOpen(armed = { touchStartedAtEnd }, startY = { touchStartY }, onOpen = openSource)
-    val pullProgress by animateFloatAsState(pull.progress, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow), label = "source pull")
+    // The theme's own motion, so the pull settles like every other transition in the app
+    val pullProgress by animateFloatAsState(pull.progress, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "source pull")
     val chipPhase = FastOutSlowInEasing.transform((pullProgress / UberSettingsTokens.CHIP_PHASE).coerceIn(0f, 1f))
     val takeover = FastOutSlowInEasing.transform(((pullProgress - UberSettingsTokens.CHIP_PHASE) / (1f - UberSettingsTokens.CHIP_PHASE)).coerceIn(0f, 1f))
     var chipBounds by remember { mutableStateOf<Rect?>(null) }
@@ -170,7 +171,9 @@ internal fun UberSettingsScreen(
     }
     if (takeover > 0f && chipBounds != null) {
         val from = chipBounds!!
+        // Clickable too: once it covers the chip, a tap here should still open the repo
         Surface(
+            onClick = openSource,
             shape = RoundedCornerShape(lerp(32.dp, 0.dp, takeover)),
             color = colors.primaryContainer,
             contentColor = colors.onPrimaryContainer,
