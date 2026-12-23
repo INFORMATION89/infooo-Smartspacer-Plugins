@@ -75,9 +75,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.core.net.toUri
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlin.math.roundToInt
@@ -189,6 +190,16 @@ fun SettingsScaffold(
         if (listState.firstVisibleItemIndex > 0) 1f
         else (listState.firstVisibleItemScrollOffset / blurDistancePx).coerceIn(0f, 1f)
     }
+    val headerColor = MaterialTheme.colorScheme.surfaceContainer
+    // The Style block reads listState, so the blur follows the scroll without recomposition
+    val headerHazeStyle = remember(headerColor) {
+        HazeBlurStyle {
+            backgroundColor(headerColor)
+            colorEffects(listOf(HazeColorEffect.tint(headerColor.copy(alpha = SettingsTokens.HEADER_TINT_ALPHA))))
+            noiseFactor(0f)
+            blurRadius(lerp(SettingsTokens.HEADER_BLUR_MIN, SettingsTokens.HEADER_BLUR_MAX, headerBlur()))
+        }
+    }
     // Whether the current touch started with the list already at the bottom
     var touchStartedAtEnd by remember { mutableStateOf(false) }
     // Where that touch started, so a swipe from anywhere has room to open the repo
@@ -238,16 +249,7 @@ fun SettingsScaffold(
                         // The screen's own background color, mostly opaque, and no grain: the
                         // header matches the background exactly, with only the blurred list
                         // showing through it
-                        .hazeEffect(
-                            haze,
-                            HazeStyle(
-                                backgroundColor = MaterialTheme.colorScheme.surfaceContainer,
-                                tint = HazeTint(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = SettingsTokens.HEADER_TINT_ALPHA)),
-                                noiseFactor = 0f
-                            )
-                        ) {
-                            blurRadius = lerp(SettingsTokens.HEADER_BLUR_MIN, SettingsTokens.HEADER_BLUR_MAX, headerBlur())
-                        }
+                        .hazeBlur(input = HazeInput.Backdrop(haze), style = headerHazeStyle)
                 )
             }
         ) { padding ->

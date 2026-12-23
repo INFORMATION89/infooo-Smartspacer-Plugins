@@ -7,6 +7,7 @@ plugins {
 android {
     namespace = "dev.marco.smartspacer.ubereats"
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -56,17 +57,18 @@ kotlin {
 
 dependencies {
     implementation("com.kieronquinn.smartspacer:sdk-plugin:1.1.2")
-    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.core:core-ktx:1.18.0")
 
     // Settings screen: Compose + Material 3 Expressive
-    implementation(platform("androidx.compose:compose-bom:2025.10.00"))
-    implementation("androidx.compose.material3:material3:1.5.0-rc01")
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    implementation("androidx.compose.material3:material3:1.5.0")
     implementation("androidx.compose.material:material-icons-extended")
     // Blurred, translucent header over the list (backdrop blur on Android 12+, a tint before)
-    implementation("dev.chrisbanes.haze:haze:1.7.3")
-    implementation("androidx.activity:activity-compose:1.11.0")
+    implementation("dev.chrisbanes.haze:haze:2.3.0")
+    implementation("dev.chrisbanes.haze:haze-blur:2.3.0")
+    implementation("androidx.activity:activity-compose:1.13.1")
 
     testImplementation("junit:junit:4.13.2")
-    androidTestImplementation("androidx.test:runner:1.6.2")
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
 }
