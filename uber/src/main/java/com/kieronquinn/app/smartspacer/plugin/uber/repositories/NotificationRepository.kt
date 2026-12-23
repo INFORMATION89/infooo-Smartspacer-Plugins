@@ -11,8 +11,13 @@ import com.kieronquinn.app.smartspacer.sdk.provider.SmartspacerTargetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 interface NotificationRepository {
+
+    val previewData: StateFlow<TargetData?>
 
     fun setNotifications(notifications: List<NotificationData>)
     fun dismissNotification(id: String): Boolean
@@ -26,6 +31,8 @@ class NotificationRepositoryImpl(private val context: Context): NotificationRepo
     //Read from Smartspacer's binder threads
     @Volatile
     private var targetData = emptyList<TargetData>()
+    private val mutablePreviewData = MutableStateFlow<TargetData?>(null)
+    override val previewData: StateFlow<TargetData?> = mutablePreviewData.asStateFlow()
     //One at a time and in arrival order, so an older update can never replace a newer one
     private val updates = Dispatchers.IO.limitedParallelism(1)
 
@@ -46,6 +53,7 @@ class NotificationRepositoryImpl(private val context: Context): NotificationRepo
         targetData = notifications.map {
             it.toTargetData()
         }
+        mutablePreviewData.value = targetData.firstOrNull()
         SmartspacerTargetProvider.notifyChange(context, UberTarget::class.java)
     }
 

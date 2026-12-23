@@ -106,7 +106,7 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
             }
         }
         //Only one trip can be active at a time, so show the single best match
-        val data = notifications.mapNotNull {
+        val data = notifications.filter { it.packageName == PACKAGE_NAME }.mapNotNull {
             try {
                 it.parse()
             }catch (e: Exception) {

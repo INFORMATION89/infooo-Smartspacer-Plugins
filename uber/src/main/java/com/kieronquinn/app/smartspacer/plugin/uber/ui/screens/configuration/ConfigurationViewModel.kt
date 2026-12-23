@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.kieronquinn.app.smartspacer.plugin.shared.repositories.DataRepository
 import com.kieronquinn.app.smartspacer.plugin.uber.targets.UberTarget
 import com.kieronquinn.app.smartspacer.plugin.uber.targets.UberTarget.UberTargetData
+import com.kieronquinn.app.smartspacer.plugin.uber.model.TargetData
+import com.kieronquinn.app.smartspacer.plugin.uber.repositories.NotificationRepository
 import com.kieronquinn.app.smartspacer.sdk.provider.SmartspacerTargetProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -13,12 +15,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 abstract class ConfigurationViewModel: ViewModel() {
 
     abstract val state: StateFlow<State>
+    abstract val previewData: StateFlow<TargetData?>
 
     abstract fun setup(smartspacerId: String)
     abstract fun onShowExpandedInfoChanged(enabled: Boolean)
@@ -32,23 +36,22 @@ abstract class ConfigurationViewModel: ViewModel() {
 }
 
 class ConfigurationViewModelImpl(
-    private val dataRepository: DataRepository
+    private val dataRepository: DataRepository,
+    notificationRepository: NotificationRepository
 ): ConfigurationViewModel() {
+
+    override val previewData = notificationRepository.previewData
 
     private val smartspacerId = MutableStateFlow<String?>(null)
 
-    private val targetData = smartspacerId.filterNotNull().flatMapLatest {
-        dataRepository.getTargetDataFlow(it, UberTargetData::class.java)
-    }
-
-    override val state = targetData.mapLatest {
-        State.Loaded(it ?: UberTargetData())
+    override val state = smartspacerId.filterNotNull().flatMapLatest { id ->
+        dataRepository.getTargetDataFlow(id, UberTargetData::class.java)
+            .mapLatest { State.Loaded(it ?: UberTargetData()) as State }
+            .onStart { emit(State.Loading) }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, State.Loading)
 
     override fun setup(smartspacerId: String) {
-        viewModelScope.launch {
-            this@ConfigurationViewModelImpl.smartspacerId.emit(smartspacerId)
-        }
+        this.smartspacerId.value = smartspacerId
     }
 
     override fun onShowExpandedInfoChanged(enabled: Boolean) {
