@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # Repository Release and Version Rules
 
 This repository contains three independently released Smartspacer applications:
