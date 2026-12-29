@@ -50,11 +50,7 @@ These rules apply to human and AI-assisted changes across the Smartspacer plugin
 - CI invokes the unit-test task for `:uber`, `:ubereats`, and `:transitgo`, runs release lint for all three, and builds each maintained APK independently. The current `:uber` module has no imported unit-test source set; its task is still invoked to validate Gradle task configuration. Uber Eats and Transit GO have separate unit tests.
 - Do not commit real notifications, names, routes, addresses, orders, courier/driver data, or images as fixtures.
 - Report device-only checks separately from automated checks. CI success is not device validation.
-- Plan verification before running it: identify affected plugins, acceptance criteria, the smallest relevant checks, and any expensive CI/device checks.
-- Use focused module tests, lint, and builds while iterating. Batch related changes and push one coherent update before the full pull-request workflow; avoid triggering the complete suite for every small edit.
-- Reuse passing results for the same commit and relevant environment. When one CI job fails, inspect its logs and retry only that job where possible; do not rerun successful jobs without a technical reason.
-- For infrastructure/environment failures, allow at most one retry with a materially different setup. If the same requirement still fails, stop and mark it BLOCKED with the evidence and required access.
-- Ask before substantially expanding the agreed verification scope or spending another complete CI run after a failure.
+- Testing limits and when to run CI are in [AGENTS.md](AGENTS.md#testing).
 - While real-device access is unavailable, the current routine gate is the repository CI suite. Keep live-notification and physical-device checks explicitly NOT TESTED or DEFERRED; never treat CI as proof of real notification behavior.
 
 ## Releases
@@ -92,14 +88,3 @@ Do not hardcode values whose ownership or lifetime belongs outside the implement
 - Keep true language, platform, mathematical, and stable protocol invariants as literals when that is clearer. Do not create configuration files, resources, or abstractions for every harmless constant.
 - Do not replace one hardcoded value with another, hide hardcoding behind a helper, or introduce speculative configuration frameworks. Trace the value to its actual owner and choose the narrowest appropriate source of truth.
 - Before completion, review changed code for magic numbers/strings, duplicated values, sample data leaking into production, and secrets. Explain any intentional hardcoded exceptions in the change summary.
-
-## CI and verification budget
-
-Avoid excessive CI without weakening required coverage.
-
-- During iteration, prefer the smallest relevant local test, lint, or build tasks. Batch related changes and run the complete PR workflow once for a coherent implementation batch.
-- Reuse passing CI results for the same commit and environment. If one job fails, inspect its logs and rerun only the failed job where possible; do not rerun successful jobs without a technical reason.
-- Do not trigger a full workflow for documentation-only changes when the workflow can safely exclude them. Do not alter required checks or reduce coverage merely to avoid a run.
-- Do not create extra commits or push tiny sequential updates solely to trigger repeated CI runs. Consolidate fixes first.
-- For infrastructure failures, allow at most one materially different retry; if the same failure recurs, stop and report the blocker.
-- Ask for approval before an additional full CI run beyond the agreed consolidated run/follow-up. This does not waive required checks or the existing release/device acceptance criteria.
