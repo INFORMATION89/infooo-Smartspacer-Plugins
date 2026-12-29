@@ -1,6 +1,6 @@
 # Continue development
 
-Read [AGENTS.md](AGENTS.md), [rules.md](rules.md), [plan.md](plan.md), and [CLAUDE.md](CLAUDE.md) before changing code. For plugin-specific work, also read that plugin's local instructions and handoff.
+Read [AGENTS.md](AGENTS.md) and [rules.md](rules.md) before changing code, and [CLAUDE.md](CLAUDE.md) before a release. For plugin-specific work, also read that plugin's local instructions and handoff.
 
 ## Current migration state
 
